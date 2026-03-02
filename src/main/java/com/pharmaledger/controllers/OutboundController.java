@@ -3,7 +3,6 @@ package com.pharmaledger.controllers;
 import com.pharmaledger.dao.BatchDAO;
 import com.pharmaledger.dao.InventoryDAO;
 import com.pharmaledger.dao.LedgerDAO;
-import com.pharmaledger.dao.LocationDAO;
 import com.pharmaledger.dao.OutboundDAO;
 import com.pharmaledger.dto.*;
 import com.pharmaledger.utils.Constants;
@@ -12,6 +11,8 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 
 /**
  * Controller quản lý phiếu xuất kho
@@ -21,7 +22,6 @@ public class OutboundController extends HttpServlet {
 
     private final OutboundDAO outboundDAO = new OutboundDAO();
     private final BatchDAO batchDAO = new BatchDAO();
-    private final LocationDAO locationDAO = new LocationDAO();
     private final InventoryDAO inventoryDAO = new InventoryDAO();
     private final LedgerDAO ledgerDAO = new LedgerDAO();
 
@@ -40,8 +40,7 @@ public class OutboundController extends HttpServlet {
                     showDetail(req, resp);
                     break;
                 case Constants.ACTION_CREATE:
-                    req.setAttribute("batchList", batchDAO.findAll());
-                    req.setAttribute("locationList", locationDAO.findAll());
+                    req.setAttribute("balancesWithStock", inventoryDAO.findBalancesWithStockOrderedByExpiry());
                     req.getRequestDispatcher(Constants.PAGE_OUTBOUND_FORM).forward(req, resp);
                     break;
                 default:
@@ -68,6 +67,9 @@ public class OutboundController extends HttpServlet {
                 case Constants.ACTION_APPROVE:
                     approveOrder(req, resp);
                     break;
+                case "Cancel":
+                    cancelOrder(req, resp);
+                    break;
                 default:
                     resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
             }
@@ -88,7 +90,9 @@ public class OutboundController extends HttpServlet {
             throws Exception, ServletException, IOException {
         int id = Integer.parseInt(req.getParameter("orderId"));
         req.setAttribute(Constants.ATTR_ITEM, outboundDAO.findById(id));
-        req.setAttribute("viewMode", "detail"); // read-only indicator for JSP
+        req.setAttribute("viewMode", "detail");
+        if (req.getParameter("error") != null)
+            req.setAttribute(Constants.ATTR_ERROR, req.getParameter("error"));
         req.getRequestDispatcher(Constants.PAGE_OUTBOUND_FORM).forward(req, resp);
     }
 
@@ -142,11 +146,30 @@ public class OutboundController extends HttpServlet {
         try {
             txConn = com.pharmaledger.utils.DBUtils.getTransactionConnection();
 
+            java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
             for (OutboundLineDTO line : order.getLines()) {
+                BatchDTO batch = batchDAO.findById(line.getBatchId(), txConn);
+                if (batch != null && batch.getExpiryDate() != null && batch.getExpiryDate().before(today)) {
+                    txConn.rollback();
+                    redirectWithError(req, resp, orderId, "Lô đã hết hạn (lô " + batch.getBatchNumber() + ") không được xuất.");
+                    return;
+                }
+                if (batch != null && inventoryDAO.hasOlderBatchWithStock(batch.getDrugId(), batch.getExpiryDate())) {
+                    txConn.rollback();
+                    String msg = "Thuốc " + (batch.getDrugName() != null ? batch.getDrugName() : "") + " còn lô cũ (hạn sử dụng trước). Phải xuất lô cũ trước.";
+                    redirectWithError(req, resp, orderId, msg);
+                    return;
+                }
+                InventoryBalanceDTO cur = inventoryDAO.findByBatchAndLocation(line.getBatchId(), line.getLocationId(), txConn);
+                if (cur == null || cur.getQuantity() < line.getQuantity()) {
+                    txConn.rollback();
+                    String msg = "Số lượng vượt tồn tại vị trí đã chọn (lô " + line.getBatchId() + ", vị trí " + line.getLocationId() + ").";
+                    redirectWithError(req, resp, orderId, msg);
+                    return;
+                }
                 // 1. Trừ tồn kho (delta âm)
                 inventoryDAO.upsertBalance(line.getBatchId(), line.getLocationId(), -line.getQuantity(), txConn);
                 // 2. Trừ currentQty trên Batch
-                BatchDTO batch = batchDAO.findById(line.getBatchId(), txConn);
                 if (batch != null)
                     batchDAO.updateQuantity(line.getBatchId(), batch.getCurrentQuantity() - line.getQuantity(), txConn);
                 // 3. Ghi sổ cái
@@ -179,5 +202,33 @@ public class OutboundController extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/OutboundController?action=Detail&orderId=" + orderId);
+    }
+
+    /** Hủy phiếu xuất (chỉ khi PENDING). */
+    private void cancelOrder(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String orderIdStr = req.getParameter("orderId");
+        if (orderIdStr == null || orderIdStr.isEmpty()) {
+            resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+            return;
+        }
+        try {
+            int orderId = Integer.parseInt(orderIdStr);
+            if (outboundDAO.cancel(orderId))
+                resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+            else
+                resp.sendRedirect(req.getContextPath() + "/OutboundController?action=Detail&orderId=" + orderId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+        }
+    }
+
+    private void redirectWithError(HttpServletRequest req, HttpServletResponse resp, int orderId, String message) throws IOException {
+        try {
+            String ctx = req.getContextPath();
+            resp.sendRedirect(ctx + "/OutboundController?action=Detail&orderId=" + orderId + "&error=" + URLEncoder.encode(message, "UTF-8"));
+        } catch (UnsupportedEncodingException e) {
+            resp.sendRedirect(req.getContextPath() + "/OutboundController?action=Detail&orderId=" + orderId);
+        }
     }
 }

@@ -96,6 +96,17 @@ public class DrugDAO {
         return null;
     }
 
+    /** findByCode với connection có sẵn (cho transaction). */
+    public DrugDTO findByCode(String drugCode, Connection conn) throws SQLException {
+        String sql = "SELECT * FROM Drugs WHERE drugCode = ?";
+        PreparedStatement ps = conn.prepareStatement(sql);
+        ps.setString(1, drugCode);
+        ResultSet rs = ps.executeQuery();
+        if (rs.next())
+            return mapRow(rs);
+        return null;
+    }
+
     public List<DrugDTO> search(String keyword) throws ClassNotFoundException, SQLException {
         List<DrugDTO> list = new ArrayList<>();
         String sql = "SELECT * FROM Drugs WHERE isActive = 1 AND "
@@ -139,6 +150,26 @@ public class DrugDAO {
         } finally {
             DBUtils.closeConnection(conn);
         }
+    }
+
+    /** Insert và trả về drugId (identity). Dùng connection có sẵn cho transaction. */
+    public int insertReturningId(DrugDTO d, Connection conn) throws SQLException {
+        String sql = "INSERT INTO Drugs (drugCode, drugName, activeIngredient, dosageForm, strength, unit, minStock, description, isActive) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)";
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        ps.setString(1, d.getDrugCode());
+        ps.setString(2, d.getDrugName());
+        ps.setString(3, d.getActiveIngredient());
+        ps.setString(4, d.getDosageForm());
+        ps.setString(5, d.getStrength());
+        ps.setString(6, d.getUnit());
+        ps.setInt(7, d.getMinStock());
+        ps.setString(8, d.getDescription());
+        ps.executeUpdate();
+        ResultSet keys = ps.getGeneratedKeys();
+        if (keys.next())
+            return keys.getInt(1);
+        return -1;
     }
 
     // ===================== UPDATE =====================

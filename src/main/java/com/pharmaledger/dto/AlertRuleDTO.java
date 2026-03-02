@@ -15,6 +15,8 @@ public class AlertRuleDTO implements Serializable {
     private String thresholdUnit;
     private String severity;
     private boolean isActive;
+    private Integer drugId;
+    private String drugName;
     private Date createdAt;
     private Date updatedAt;
 
@@ -76,6 +78,22 @@ public class AlertRuleDTO implements Serializable {
 
     public void setActive(boolean active) {
         isActive = active;
+    }
+
+    public Integer getDrugId() {
+        return drugId;
+    }
+
+    public void setDrugId(Integer drugId) {
+        this.drugId = drugId;
+    }
+
+    public String getDrugName() {
+        return drugName;
+    }
+
+    public void setDrugName(String drugName) {
+        this.drugName = drugName;
     }
 
     public Date getCreatedAt() {

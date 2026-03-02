@@ -12,9 +12,10 @@
                     sách thuốc</a>
             </div>
             <div class="card">
-                <form action="${pageContext.request.contextPath}/DrugController" method="post">
+                <form action="${pageContext.request.contextPath}/DrugController" method="post" accept-charset="UTF-8">
                     <input type="hidden" name="action" value="${isEdit ? 'Update' : 'Create'}">
                     <c:if test="${isEdit}"><input type="hidden" name="drugId" value="${ITEM_DATA.drugId}"></c:if>
+                    <c:if test="${!isEdit && not empty param.returnUrl}"><input type="hidden" name="returnUrl" value="<c:out value='${param.returnUrl}'/>"></c:if>
                     <div class="form-grid">
                         <div class="form-group"><label class="form-label">Mã thuốc *</label><input class="form-control"
                                 name="drugCode" required placeholder="vd: TH-001" value="${ITEM_DATA.drugCode}"></div>
@@ -66,7 +67,7 @@
                                 placeholder="Ghi chú thêm...">${ITEM_DATA.description}</textarea></div>
                     </div>
                     <div class="form-actions">
-                        <a href="${pageContext.request.contextPath}/DrugController?action=List"
+                        <a href="${not empty param.returnUrl ? param.returnUrl : pageContext.request.contextPath.concat('/DrugController?action=List')}"
                             class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">${isEdit ? '💾 Lưu thay đổi' : '➕ Thêm
                             thuốc'}</button>

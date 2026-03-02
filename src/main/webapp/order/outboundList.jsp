@@ -46,6 +46,8 @@
                                                             class="badge badge-warning">Chờ duyệt</span></c:when>
                                                     <c:when test="${o.status eq 'APPROVED'}"><span
                                                             class="badge badge-success">Đã duyệt</span></c:when>
+                                                    <c:when test="${o.status eq 'CANCELLED'}"><span
+                                                            class="badge badge-danger">Đã hủy</span></c:when>
                                                     <c:otherwise><span class="badge badge-muted">${o.status}</span>
                                                     </c:otherwise>
                                                 </c:choose>
@@ -58,11 +60,18 @@
                                                     <c:if test="${o.status eq 'PENDING'}">
                                                         <form
                                                             action="${pageContext.request.contextPath}/OutboundController"
-                                                            method="post" style="display:inline"
+                                                            method="post" style="display:inline" accept-charset="UTF-8"
                                                             onsubmit="return confirm('Duyệt và trừ tồn kho?')">
                                                             <input type="hidden" name="action" value="Approve"><input
                                                                 type="hidden" name="orderId" value="${o.orderId}">
                                                             <button class="btn btn-success btn-sm">✅ Duyệt</button>
+                                                        </form>
+                                                        <form action="${pageContext.request.contextPath}/OutboundController"
+                                                            method="post" style="display:inline;margin-left:4px;" accept-charset="UTF-8"
+                                                            onsubmit="return confirm('Hủy phiếu xuất này?')">
+                                                            <input type="hidden" name="action" value="Cancel">
+                                                            <input type="hidden" name="orderId" value="${o.orderId}">
+                                                            <button type="submit" class="btn btn-danger btn-sm">❌ Hủy</button>
                                                         </form>
                                                     </c:if>
                                                 </div>

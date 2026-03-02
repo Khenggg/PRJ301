@@ -12,7 +12,7 @@ public class InboundOrderDTO implements Serializable {
 
     private int orderId;
     private String orderCode;
-    private int supplierId;
+    private Integer supplierId;
     private Date orderDate;
     private Date receivedDate;
     private String status;
@@ -22,6 +22,16 @@ public class InboundOrderDTO implements Serializable {
     private Integer approvedBy;
     private Date createdAt;
     private Date updatedAt;
+
+    // Draft supplier (when supplierId is null)
+    private String draftSupplierCode;
+    private String draftSupplierName;
+    private String draftContactPerson;
+    private String draftPhone;
+    private String draftEmail;
+    private String draftAddress;
+    private String draftTaxCode;
+    private BigDecimal draftContractPrice;
 
     // Joined fields
     private String supplierName;
@@ -51,13 +61,30 @@ public class InboundOrderDTO implements Serializable {
         this.orderCode = orderCode;
     }
 
-    public int getSupplierId() {
+    public Integer getSupplierId() {
         return supplierId;
     }
 
-    public void setSupplierId(int supplierId) {
+    public void setSupplierId(Integer supplierId) {
         this.supplierId = supplierId;
     }
+
+    public String getDraftSupplierCode() { return draftSupplierCode; }
+    public void setDraftSupplierCode(String draftSupplierCode) { this.draftSupplierCode = draftSupplierCode; }
+    public String getDraftSupplierName() { return draftSupplierName; }
+    public void setDraftSupplierName(String draftSupplierName) { this.draftSupplierName = draftSupplierName; }
+    public String getDraftContactPerson() { return draftContactPerson; }
+    public void setDraftContactPerson(String draftContactPerson) { this.draftContactPerson = draftContactPerson; }
+    public String getDraftPhone() { return draftPhone; }
+    public void setDraftPhone(String draftPhone) { this.draftPhone = draftPhone; }
+    public String getDraftEmail() { return draftEmail; }
+    public void setDraftEmail(String draftEmail) { this.draftEmail = draftEmail; }
+    public String getDraftAddress() { return draftAddress; }
+    public void setDraftAddress(String draftAddress) { this.draftAddress = draftAddress; }
+    public String getDraftTaxCode() { return draftTaxCode; }
+    public void setDraftTaxCode(String draftTaxCode) { this.draftTaxCode = draftTaxCode; }
+    public BigDecimal getDraftContractPrice() { return draftContractPrice; }
+    public void setDraftContractPrice(BigDecimal draftContractPrice) { this.draftContractPrice = draftContractPrice; }
 
     public Date getOrderDate() {
         return orderDate;

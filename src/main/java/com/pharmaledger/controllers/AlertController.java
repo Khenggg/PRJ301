@@ -1,6 +1,7 @@
 package com.pharmaledger.controllers;
 
 import com.pharmaledger.dao.AlertDAO;
+import com.pharmaledger.dao.DrugDAO;
 import com.pharmaledger.dto.AlertEventDTO;
 import com.pharmaledger.dto.AlertRuleDTO;
 import com.pharmaledger.dto.UserDTO;
@@ -19,6 +20,7 @@ import java.util.List;
 public class AlertController extends HttpServlet {
 
     private final AlertDAO alertDAO = new AlertDAO();
+    private final DrugDAO drugDAO = new DrugDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -33,6 +35,7 @@ public class AlertController extends HttpServlet {
                     showRuleList(req, resp);
                     break;
                 case Constants.ACTION_CREATE:
+                    req.setAttribute("drugList", drugDAO.findAll());
                     req.getRequestDispatcher(Constants.PAGE_RULE_FORM).forward(req, resp);
                     break;
                 case Constants.ACTION_UPDATE:
@@ -75,6 +78,12 @@ public class AlertController extends HttpServlet {
                 case "Acknowledge":
                     acknowledge(req, resp);
                     break;
+                case "ResolveAlert":
+                    resolveAlert(req, resp);
+                    break;
+                case "DeleteRule":
+                    deleteRule(req, resp);
+                    break;
                 default:
                     resp.sendRedirect(req.getContextPath() + "/AlertController?action=AlertList");
             }
@@ -98,6 +107,7 @@ public class AlertController extends HttpServlet {
             throws Exception, ServletException, IOException {
         int ruleId = Integer.parseInt(req.getParameter("ruleId"));
         req.setAttribute(Constants.ATTR_ITEM, alertDAO.findRuleById(ruleId));
+        req.setAttribute("drugList", drugDAO.findAll());
         req.getRequestDispatcher(Constants.PAGE_RULE_FORM).forward(req, resp);
     }
 
@@ -122,7 +132,14 @@ public class AlertController extends HttpServlet {
         String threshold = req.getParameter("threshold");
         if (threshold != null && !threshold.isEmpty())
             r.setThreshold(Integer.parseInt(threshold));
-        r.setThresholdUnit(req.getParameter("thresholdUnit"));
+        String unit = req.getParameter("thresholdUnit");
+        if (unit == null || unit.isEmpty()) {
+            String type = r.getRuleType();
+            if ("NEAR_EXPIRY".equals(type)) unit = "DAYS";
+            else if ("LOW_STOCK".equals(type)) unit = "QUANTITY";
+            else unit = "DAYS";
+        }
+        r.setThresholdUnit(unit);
         r.setSeverity(req.getParameter("severity"));
         r.setActive("on".equals(req.getParameter("isActive")) || "true".equals(req.getParameter("isActive")));
         return r;
@@ -132,6 +149,7 @@ public class AlertController extends HttpServlet {
 
     private void showAlertList(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, ServletException, IOException {
+        alertDAO.evaluateRules();
         String status = req.getParameter("status");
         List<AlertEventDTO> list = (status != null && !status.isEmpty())
                 ? alertDAO.findEventsByStatus(status)
@@ -161,5 +179,19 @@ public class AlertController extends HttpServlet {
         int eventId = Integer.parseInt(req.getParameter("eventId"));
         alertDAO.acknowledge(eventId, loginUser.getUserId());
         resp.sendRedirect(req.getContextPath() + "/AlertController?action=AlertDetail&eventId=" + eventId);
+    }
+
+    private void resolveAlert(HttpServletRequest req, HttpServletResponse resp)
+            throws Exception, IOException {
+        int eventId = Integer.parseInt(req.getParameter("eventId"));
+        alertDAO.resolve(eventId);
+        resp.sendRedirect(req.getContextPath() + "/AlertController?action=AlertList");
+    }
+
+    private void deleteRule(HttpServletRequest req, HttpServletResponse resp)
+            throws Exception, IOException {
+        int ruleId = Integer.parseInt(req.getParameter("ruleId"));
+        alertDAO.deleteRule(ruleId);
+        resp.sendRedirect(req.getContextPath() + "/AlertController?action=List");
     }
 }

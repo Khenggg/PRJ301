@@ -44,7 +44,7 @@
                                             <td>${ib.locationName}</td>
                                             <td class="text-center">${ib.quantity}</td>
                                             <td><span class="badge badge-warning">${ib.expiryDate}</span></td>
-                                            <td class="text-center text-warning">–</td>
+                                            <td class="text-center text-warning"><c:choose><c:when test="${ib.daysRemaining != null}">${ib.daysRemaining}</c:when><c:otherwise>–</c:otherwise></c:choose></td>
                                         </tr>
                                     </c:forEach>
                                 </c:when>

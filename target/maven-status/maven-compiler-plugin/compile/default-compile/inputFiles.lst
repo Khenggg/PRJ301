@@ -2,6 +2,7 @@ D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dto\OutboundLineDTO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dto\BlockchainAnchorDTO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\filters\RoleFilter.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dao\UserDAO.java
+D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\filters\EncodingFilter.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dao\LedgerDAO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dto\ForecastSeriesDTO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\controllers\BatchController.java
@@ -20,6 +21,7 @@ D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dto\SupplierDTO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dto\AlertEventDTO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dao\InboundDAO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dao\ForecastDAO.java
+D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\service\GeminiService.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\dto\UserDTO.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\controllers\AlertController.java
 D:\PRJ301F\PharmaLedger\src\main\java\com\pharmaledger\controllers\MainController.java

@@ -1,17 +1,20 @@
 package com.pharmaledger.controllers;
 
+import java.io.IOException;
+import java.util.List;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
 import com.pharmaledger.dao.AlertDAO;
 import com.pharmaledger.dao.CaseDAO;
 import com.pharmaledger.dao.UserDAO;
 import com.pharmaledger.dto.CaseTicketDTO;
 import com.pharmaledger.dto.UserDTO;
 import com.pharmaledger.utils.Constants;
-
-import javax.servlet.*;
-import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.*;
-import java.io.IOException;
-import java.util.List;
 
 /**
  * Controller quản lý Case Tickets
@@ -33,6 +36,9 @@ public class CaseController extends HttpServlet {
             switch (action) {
                 case Constants.ACTION_LIST:
                     showList(req, resp);
+                    break;
+                case Constants.ACTION_CREATE:
+                    showCreateForm(req, resp);
                     break;
                 case Constants.ACTION_DETAIL:
                     showDetail(req, resp);
@@ -61,6 +67,9 @@ public class CaseController extends HttpServlet {
             action = "";
         try {
             switch (action) {
+                case Constants.ACTION_CREATE:
+                    createCase(req, resp);
+                    break;
                 case Constants.ACTION_ASSIGN:
                     assignCase(req, resp);
                     break;
@@ -85,6 +94,50 @@ public class CaseController extends HttpServlet {
                 : caseDAO.findAll();
         req.setAttribute(Constants.ATTR_LIST, list);
         req.getRequestDispatcher(Constants.PAGE_CASE_LIST).forward(req, resp);
+    }
+
+    private void showCreateForm(HttpServletRequest req, HttpServletResponse resp)
+            throws Exception, ServletException, IOException {
+        String eventIdParam = req.getParameter("eventId");
+        if (eventIdParam != null && !eventIdParam.isEmpty()) {
+            int eventId = Integer.parseInt(eventIdParam);
+            req.setAttribute(Constants.ATTR_ITEM, alertDAO.findEventById(eventId));
+            req.setAttribute("eventId", eventId);
+        } else {
+            req.setAttribute("eventsWithoutCase", alertDAO.findEventsWithoutCase());
+        }
+        req.getRequestDispatcher(Constants.PAGE_CASE_CREATE).forward(req, resp);
+    }
+
+    private void createCase(HttpServletRequest req, HttpServletResponse resp)
+            throws Exception, IOException {
+        String evParam = req.getParameter("eventId");
+        if (evParam == null || evParam.trim().isEmpty()) {
+            req.setAttribute(Constants.ATTR_ERROR, "Thiếu cảnh báo. Vui lòng tạo case từ trang chi tiết cảnh báo.");
+            showCreateForm(req, resp);
+            return;
+        }
+        int eventId = Integer.parseInt(evParam.trim());
+        String caseCodeParam = req.getParameter("caseCode");
+        String caseCode = (caseCodeParam != null && !caseCodeParam.trim().isEmpty())
+                ? caseCodeParam.trim()
+                : "CASE-" + eventId;
+        String priority = req.getParameter("priority");
+        if (priority == null || priority.isEmpty())
+            priority = "MEDIUM";
+        CaseTicketDTO c = new CaseTicketDTO();
+        c.setEventId(eventId);
+        c.setCaseCode(caseCode);
+        c.setPriority(priority);
+        int newCaseId = caseDAO.insert(c);
+        if (newCaseId > 0)
+            resp.sendRedirect(req.getContextPath() + "/CaseController?action=Detail&caseId=" + newCaseId);
+        else {
+            req.setAttribute(Constants.ATTR_ERROR, "Không thể tạo case (cảnh báo này đã có case).");
+            req.setAttribute("eventId", eventId);
+            req.setAttribute(Constants.ATTR_ITEM, alertDAO.findEventById(eventId));
+            req.getRequestDispatcher(Constants.PAGE_CASE_CREATE).forward(req, resp);
+        }
     }
 
     private void showDetail(HttpServletRequest req, HttpServletResponse resp)

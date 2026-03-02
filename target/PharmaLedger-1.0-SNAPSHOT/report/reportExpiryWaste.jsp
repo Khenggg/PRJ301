@@ -48,9 +48,17 @@
                     </div>
                 </div>
             </div>
-            <div class="chart-placeholder" style="margin:16px 0;">
-                <div class="chart-icon">📊</div>
-                <p>Biểu đồ thất thoát theo tháng</p>
+            <c:if test="${not empty aiInsight}">
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-header"><span class="card-title">🤖 Gợi ý AI</span></div>
+                    <p style="padding:12px 16px;margin:0;">${aiInsight}</p>
+                </div>
+            </c:if>
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header"><span class="card-title">📊 Biểu đồ giá trị thất thoát</span></div>
+                <div style="padding:16px;min-height:220px;">
+                    <canvas id="chartExpiryWaste" width="400" height="200"></canvas>
+                </div>
             </div>
             <div class="card">
                 <div class="table-wrapper">
@@ -97,4 +105,18 @@
                 </div>
             </div>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (function() {
+                var chartLabelsJson = ${empty chartLabelsJson ? '[]' : chartLabelsJson};
+                var chartDataJson = ${empty chartDataJson ? '[]' : chartDataJson};
+                if (chartLabelsJson.length && document.getElementById('chartExpiryWaste')) {
+                    new Chart(document.getElementById('chartExpiryWaste'), {
+                        type: 'bar',
+                        data: { labels: chartLabelsJson, datasets: [{ label: 'Giá trị (VNĐ)', data: chartDataJson, backgroundColor: 'rgba(200,80,80,0.6)' }] },
+                        options: { responsive: true, indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+                    });
+                }
+            })();
+        </script>
         <jsp:include page="/common/footer.jsp" />

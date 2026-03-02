@@ -1,6 +1,8 @@
 -- =====================================================
 -- PharmaLedger – Test Data Script
--- Chạy SAU khi đã chạy pharmaledger_schema.sql
+-- Run AFTER pharmaledger_schema.sql. Schema + this file together
+-- define one "new" database; no separate migration scripts.
+-- Data is for dev/test only.
 -- =====================================================
 USE PharmaLedger;
 GO
@@ -189,6 +191,32 @@ SELECT 'INB-2025-003',
        (SELECT supplierId FROM Suppliers WHERE supplierCode='SUP003'),
        'CANCELLED', 0, N'Huỷ do nhà cung cấp hết hàng', @PharmId;
 
+-- Phiếu nhập 4: APPROVED + receivedDate
+DECLARE @Ord4 INT;
+INSERT INTO InboundOrders (orderCode, supplierId, status, totalAmount, notes, createdBy, approvedBy, receivedDate)
+SELECT 'INB-2025-004', (SELECT supplierId FROM Suppliers WHERE supplierCode='SUP001'), 'APPROVED', 1200000,
+       N'Nhập khẩn Vitamin C', @PharmId, @AdminId, DATEADD(DAY,-5,GETDATE());
+SET @Ord4 = SCOPE_IDENTITY();
+INSERT INTO InboundLines (orderId, batchId, quantity, unitPrice, totalPrice)
+SELECT @Ord4, b.batchId, 48, 25000, 1200000 FROM Batches b WHERE b.batchNumber='VTC-2025-01';
+
+-- Phiếu nhập 5: APPROVED + receivedDate
+DECLARE @Ord5 INT;
+INSERT INTO InboundOrders (orderCode, supplierId, status, totalAmount, notes, createdBy, approvedBy, receivedDate)
+SELECT 'INB-2025-005', (SELECT supplierId FROM Suppliers WHERE supplierCode='SUP002'), 'APPROVED', 800000,
+       N'Nhập bổ sung Cetirizine', @PharmId, @AdminId, DATEADD(DAY,-3,GETDATE());
+SET @Ord5 = SCOPE_IDENTITY();
+INSERT INTO InboundLines (orderId, batchId, quantity, unitPrice, totalPrice)
+SELECT @Ord5, b.batchId, 32, 25000, 800000 FROM Batches b WHERE b.batchNumber='CET-2025-01';
+
+-- Phiếu nhập 6: PENDING với NCC draft và dòng draft (test duyệt phiếu tạo Supplier/Drug/Batch từ draft)
+INSERT INTO InboundOrders (orderCode, supplierId, status, totalAmount, notes, createdBy, draftSupplierCode, draftSupplierName, draftContactPerson, draftPhone)
+VALUES ('INB-2025-006', NULL, 'PENDING', 500000, N'Phiếu mẫu draft – duyệt để tạo NCC + Thuốc + Lô', @PharmId,
+        'SUP-DRAFT', N'NCC draft (chưa duyệt)', N'Liên hệ draft', '0280000000');
+DECLARE @Ord6 INT = SCOPE_IDENTITY();
+INSERT INTO InboundLines (orderId, batchId, quantity, unitPrice, totalPrice, draftDrugCode, draftDrugName, draftBatchNumber, draftExpiryDate, draftUnit)
+VALUES (@Ord6, NULL, 100, 5000, 500000, 'D-DRAFT', N'Thuốc draft test', 'LOT-DRAFT-001', DATEADD(DAY, 365, CAST(GETDATE() AS DATE)), N'Hộp');
+
 -- =====================================================
 -- 8. OUTBOUND ORDERS + LINES
 -- =====================================================
@@ -228,9 +256,9 @@ INSERT INTO StockLedger (drugId, batchId, locationId, transactionType, quantity,
 SELECT @D001, b.batchId, @WH_MAIN, 'OUTBOUND', -50, 280, 230, 'OutboundOrder', @Out1, N'Xuất khoa Nội', @AdminId
 FROM Batches b WHERE b.batchNumber='PCM-2025-01';
 
--- Ghi nhận hủy thuốc hết hạn (AMX batch cũ)
-INSERT INTO StockLedger (drugId, batchId, locationId, transactionType, quantity, balanceBefore, balanceAfter, referenceType, reason, userId)
-SELECT @D002, b.batchId, @WH_MAIN, 'EXPIRED', -8, 8, 0, NULL, N'Hủy lô hết hạn 2023', @AdminId
+-- Ghi nhận hủy thuốc hết hạn (AMX batch cũ) – transactionDate trong quá khứ để báo cáo Expiry Waste
+INSERT INTO StockLedger (drugId, batchId, locationId, transactionType, quantity, balanceBefore, balanceAfter, referenceType, reason, userId, transactionDate)
+SELECT @D002, b.batchId, @WH_MAIN, 'EXPIRED', -8, 8, 0, NULL, N'Hủy lô hết hạn 2023', @AdminId, DATEADD(DAY,-3,GETDATE())
 FROM Batches b WHERE b.batchNumber='AMX-2023-01';
 
 -- Ghi xuất ngẫu nhiên 30 ngày gần đây (để báo cáo stockout có dữ liệu)
@@ -266,27 +294,30 @@ DECLARE @RuleLowStock    INT = (SELECT TOP 1 ruleId FROM AlertRules WHERE ruleTy
 DECLARE @RuleNearExpiry7 INT = (SELECT TOP 1 ruleId FROM AlertRules WHERE ruleType='NEAR_EXPIRY' AND threshold=7);
 DECLARE @RuleNearExpiry30 INT = (SELECT TOP 1 ruleId FROM AlertRules WHERE ruleType='NEAR_EXPIRY' AND threshold=30);
 
--- LOW_STOCK: Vitamin C (tồn 22 < minStock 40) – OPEN
-INSERT INTO AlertEvents (ruleId, drugId, alertType, severity, title, description, status, triggeredAt)
-VALUES (@RuleLowStock, @D003, 'LOW_STOCK', 'HIGH',
-        N'[CẢNH BÁO] Vitamin C 1000mg sắp hết hàng',
-        N'Tồn kho hiện tại = 22 hộp, thấp hơn mức tối thiểu (40 hộp). Cần nhập bổ sung.',
-        'OPEN', DATEADD(DAY,-2,GETDATE()));
+-- LOW_STOCK: Vitamin C (tồn 22 < minStock 40) – OPEN (gắn batch để không null)
+INSERT INTO AlertEvents (ruleId, drugId, batchId, alertType, severity, title, description, status, triggeredAt)
+SELECT @RuleLowStock, @D003, b.batchId, 'LOW_STOCK', 'HIGH',
+       N'[CẢNH BÁO] Vitamin C 1000mg sắp hết hàng',
+       N'Tồn kho hiện tại = 22 hộp, thấp hơn mức tối thiểu (40 hộp). Cần nhập bổ sung.',
+       'OPEN', DATEADD(DAY,-2,GETDATE())
+FROM Batches b WHERE b.batchNumber='VTC-2025-01';
 
 -- LOW_STOCK: Metformin (tồn 45 < minStock 60) – ACKNOWLEDGED
-INSERT INTO AlertEvents (ruleId, drugId, alertType, severity, title, description, status, triggeredAt, acknowledgedAt, acknowledgedBy)
-VALUES (@RuleLowStock, @D005, 'LOW_STOCK', 'HIGH',
-        N'[CẢNH BÁO] Metformin 500mg sắp hết hàng',
-        N'Tồn kho hiện tại = 45 hộp, thấp hơn mức tối thiểu (60 hộp).',
-        'ACKNOWLEDGED', DATEADD(DAY,-5,GETDATE()), DATEADD(DAY,-4,GETDATE()),
-        (SELECT userId FROM Users WHERE username='pharmacist'));
+INSERT INTO AlertEvents (ruleId, drugId, batchId, alertType, severity, title, description, status, triggeredAt, acknowledgedAt, acknowledgedBy)
+SELECT @RuleLowStock, @D005, b.batchId, 'LOW_STOCK', 'HIGH',
+       N'[CẢNH BÁO] Metformin 500mg sắp hết hàng',
+       N'Tồn kho hiện tại = 45 hộp, thấp hơn mức tối thiểu (60 hộp).',
+       'ACKNOWLEDGED', DATEADD(DAY,-5,GETDATE()), DATEADD(DAY,-4,GETDATE()),
+       (SELECT userId FROM Users WHERE username='pharmacist')
+FROM Batches b WHERE b.batchNumber='MET-2025-01';
 
 -- LOW_STOCK: Azithromycin (tồn 9 < minStock 15) – OPEN (nghiêm trọng)
-INSERT INTO AlertEvents (ruleId, drugId, alertType, severity, title, description, status, triggeredAt)
-VALUES (@RuleLowStock, @D009, 'LOW_STOCK', 'HIGH',
-        N'[CẢNH BÁO] Azithromycin 250mg gần hết hàng',
-        N'Tồn kho hiện tại = 9 hộp, thấp hơn mức tối thiểu (15 hộp).',
-        'OPEN', DATEADD(DAY,-1,GETDATE()));
+INSERT INTO AlertEvents (ruleId, drugId, batchId, alertType, severity, title, description, status, triggeredAt)
+SELECT @RuleLowStock, @D009, b.batchId, 'LOW_STOCK', 'HIGH',
+       N'[CẢNH BÁO] Azithromycin 250mg gần hết hàng',
+       N'Tồn kho hiện tại = 9 hộp, thấp hơn mức tối thiểu (15 hộp).',
+       'OPEN', DATEADD(DAY,-1,GETDATE())
+FROM Batches b WHERE b.batchNumber='AZI-2025-01';
 
 -- NEAR_EXPIRY 7 ngày: Paracetamol lô cũ – OPEN
 INSERT INTO AlertEvents (ruleId, drugId, batchId, alertType, severity, title, description, status, triggeredAt)
@@ -303,6 +334,14 @@ SELECT @RuleNearExpiry30, @D007, b.batchId, 'NEAR_EXPIRY', 'MEDIUM',
        N'Lô OMP-2024-02 sắp hết hạn. Đã chuyển cấp phát ưu tiên.',
        'RESOLVED', DATEADD(DAY,-10,GETDATE()), DATEADD(DAY,-8,GETDATE())
 FROM Batches b WHERE b.batchNumber='OMP-2024-02';
+
+-- NEAR_EXPIRY 30 ngày: Ibuprofen – OPEN (chưa có case, để test tạo case từ dropdown)
+INSERT INTO AlertEvents (ruleId, drugId, batchId, alertType, severity, title, description, status, triggeredAt)
+SELECT @RuleNearExpiry30, @D004, b.batchId, 'NEAR_EXPIRY', 'MEDIUM',
+       N'[CẢNH BÁO] Ibuprofen lô IBU-2025-01 cận hạn trong 30 ngày',
+       N'Lô IBU-2025-01 sắp hết hạn. Cần kiểm tra và ưu tiên cấp phát.',
+       'OPEN', DATEADD(DAY,-1,GETDATE())
+FROM Batches b WHERE b.batchNumber='IBU-2025-01';
 
 -- =====================================================
 -- 12. CASE TICKETS
@@ -323,14 +362,25 @@ VALUES (@Ev2, 'CASE-2025-002',
         (SELECT userId FROM Users WHERE username='pharmacist'),
         'IN_PROGRESS', 'HIGH');
 
--- Case 3: CLOSED – Omeprazole
-INSERT INTO CaseTickets (eventId, caseCode, assigneeId, status, priority, resolution, closedAt, closedBy)
+-- Case 3: CLOSED – Omeprazole (createdAt/updatedAt trước closedAt để timeline hợp lý)
+INSERT INTO CaseTickets (eventId, caseCode, assigneeId, status, priority, resolution, evidence, closedAt, closedBy)
 VALUES (@Ev3, 'CASE-2025-003',
         (SELECT userId FROM Users WHERE username='pharmacist'),
         'CLOSED', 'MEDIUM',
         N'Đã điều phối cấp phát ưu tiên lô OMP-2024-02 trước khi hết hạn.',
-        DATEADD(DAY,-7,GETDATE()),
+        N'Biên bản cấp phát ưu tiên lô OMP-2024-02; đã bàn giao khoa Dược.',
+        DATEADD(DAY,-2,GETDATE()),
         (SELECT userId FROM Users WHERE username='admin'));
+
+-- Sửa timeline Case 3: createdAt/updatedAt phải trước closedAt
+UPDATE CaseTickets SET createdAt = DATEADD(DAY,-10,GETDATE()), updatedAt = DATEADD(DAY,-3,GETDATE())
+WHERE caseCode = 'CASE-2025-003';
+
+-- Case 1, 2: thêm evidence (ghi chú) khi tạo case để test hiển thị
+UPDATE CaseTickets SET evidence = N'Ghi chú ban đầu: theo dõi tồn Vitamin C, ưu tiên nhập hàng.'
+WHERE caseCode = 'CASE-2025-001';
+UPDATE CaseTickets SET evidence = N'Đã phân công Dược sĩ Mai xử lý đơn bổ sung Metformin.'
+WHERE caseCode = 'CASE-2025-002';
 
 -- =====================================================
 -- 13. FORECAST SERIES + FORECAST POINTS
@@ -390,6 +440,22 @@ BEGIN
             0.87);
     SET @i = @i + 1;
 END;
+
+-- =====================================================
+-- 14. NOTIFICATION CHANNELS + NOTIFICATIONS (test tính năng thông báo)
+-- =====================================================
+IF NOT EXISTS (SELECT 1 FROM NotificationChannels WHERE userId = @AdminId AND channelType = 'EMAIL')
+    INSERT INTO NotificationChannels (userId, channelType, channelAddress)
+    VALUES (@AdminId, 'EMAIL', 'admin@pharmaledger.com');
+IF NOT EXISTS (SELECT 1 FROM NotificationChannels WHERE userId = @PharmId AND channelType = 'EMAIL')
+    INSERT INTO NotificationChannels (userId, channelType, channelAddress)
+    VALUES (@PharmId, 'EMAIL', 'mai@pharmaledger.com');
+
+DECLARE @ChAdmin INT = (SELECT TOP 1 channelId FROM NotificationChannels WHERE userId = @AdminId AND channelType = 'EMAIL');
+DECLARE @EvOpen INT = (SELECT TOP 1 eventId FROM AlertEvents WHERE status = 'OPEN' ORDER BY eventId);
+IF @ChAdmin IS NOT NULL AND @EvOpen IS NOT NULL AND NOT EXISTS (SELECT 1 FROM Notifications WHERE eventId = @EvOpen AND channelId = @ChAdmin)
+    INSERT INTO Notifications (eventId, channelId, message, status, sentAt)
+    SELECT @EvOpen, @ChAdmin, N'Cảnh báo cần xử lý (kiểm tra chi tiết trong danh sách cảnh báo)', 'SENT', DATEADD(MINUTE,-5,GETDATE());
 
 -- =====================================================
 PRINT N'✅ Test data inserted successfully!';

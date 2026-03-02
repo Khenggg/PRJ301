@@ -31,8 +31,8 @@ public class SupplierController extends HttpServlet {
                     showList(req, resp);
                     break;
                 case Constants.ACTION_CREATE:
-                    req.getRequestDispatcher(Constants.PAGE_SUPPLIER_FORM).forward(req, resp);
-                    break;
+                    resp.sendRedirect(req.getContextPath() + "/InboundController?action=Create");
+                    return;
                 case Constants.ACTION_UPDATE:
                     showEditForm(req, resp);
                     break;
@@ -90,7 +90,13 @@ public class SupplierController extends HttpServlet {
     private void createSupplier(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         supplierDAO.insert(buildFromRequest(req));
-        resp.sendRedirect(req.getContextPath() + "/SupplierController?action=List");
+        String returnUrl = req.getParameter("returnUrl");
+        if (returnUrl != null && !returnUrl.isEmpty()
+                && returnUrl.startsWith(req.getContextPath()) && !returnUrl.contains("//")) {
+            resp.sendRedirect(returnUrl);
+        } else {
+            resp.sendRedirect(req.getContextPath() + "/SupplierController?action=List");
+        }
     }
 
     private void updateSupplier(HttpServletRequest req, HttpServletResponse resp)

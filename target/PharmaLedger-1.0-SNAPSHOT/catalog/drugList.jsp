@@ -6,8 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">💊</span> Danh mục thuốc</h2>
-                <a href="${pageContext.request.contextPath}/DrugController?action=Create" class="btn btn-primary">➕ Thêm
-                    thuốc</a>
+                <a href="${pageContext.request.contextPath}/InboundController?action=Create" class="btn btn-primary">📥 Tạo phiếu nhập (thêm thuốc/lô/NCC)</a>
             </div>
             <form action="${pageContext.request.contextPath}/DrugController" method="get" class="search-bar">
                 <input type="hidden" name="action" value="Search">
@@ -63,7 +62,7 @@
                                                     <a href="${pageContext.request.contextPath}/DrugController?action=Update&drugId=${d.drugId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
                                                     <form action="${pageContext.request.contextPath}/DrugController"
-                                                        method="post" style="display:inline"
+                                                        method="post" style="display:inline" accept-charset="UTF-8"
                                                         onsubmit="return confirm('Ngừng kinh doanh thuốc này?')">
                                                         <input type="hidden" name="action" value="Delete"><input
                                                             type="hidden" name="drugId" value="${d.drugId}">

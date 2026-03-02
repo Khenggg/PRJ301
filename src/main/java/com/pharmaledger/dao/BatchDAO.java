@@ -52,6 +52,42 @@ public class BatchDAO {
         return list;
     }
 
+    /** Lô chưa hết hạn (expiryDate >= hôm nay), dùng cho danh sách quản lý lô mặc định. */
+    public List<BatchDTO> findAllNonExpired() throws ClassNotFoundException, SQLException {
+        List<BatchDTO> list = new ArrayList<>();
+        String sql = "SELECT b.*, d.drugName, d.drugCode FROM Batches b "
+                + "JOIN Drugs d ON b.drugId = d.drugId "
+                + "WHERE b.expiryDate >= CAST(GETDATE() AS DATE) ORDER BY b.expiryDate";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            ResultSet rs = conn.prepareStatement(sql).executeQuery();
+            while (rs.next())
+                list.add(mapRow(rs));
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return list;
+    }
+
+    /** Chỉ lô đã hết hạn (expiryDate < hôm nay), dùng khi chọn "Xem chỉ lô đã hết hạn". */
+    public List<BatchDTO> findAllExpired() throws ClassNotFoundException, SQLException {
+        List<BatchDTO> list = new ArrayList<>();
+        String sql = "SELECT b.*, d.drugName, d.drugCode FROM Batches b "
+                + "JOIN Drugs d ON b.drugId = d.drugId "
+                + "WHERE b.expiryDate < CAST(GETDATE() AS DATE) ORDER BY b.expiryDate";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            ResultSet rs = conn.prepareStatement(sql).executeQuery();
+            while (rs.next())
+                list.add(mapRow(rs));
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return list;
+    }
+
     public BatchDTO findById(int batchId) throws ClassNotFoundException, SQLException {
         String sql = "SELECT b.*, d.drugName, d.drugCode FROM Batches b "
                 + "JOIN Drugs d ON b.drugId = d.drugId WHERE b.batchId = ?";
@@ -128,6 +164,25 @@ public class BatchDAO {
         } finally {
             DBUtils.closeConnection(conn);
         }
+    }
+
+    /** Insert và trả về batchId (identity). Dùng connection có sẵn cho transaction. */
+    public int insertReturningId(BatchDTO b, Connection conn) throws SQLException {
+        String sql = "INSERT INTO Batches (drugId, batchNumber, manufactureDate, expiryDate, initialQuantity, currentQuantity, unitPrice) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        ps.setInt(1, b.getDrugId());
+        ps.setString(2, b.getBatchNumber());
+        ps.setDate(3, b.getManufactureDate() != null ? new java.sql.Date(b.getManufactureDate().getTime()) : null);
+        ps.setDate(4, new java.sql.Date(b.getExpiryDate().getTime()));
+        ps.setInt(5, b.getInitialQuantity());
+        ps.setInt(6, b.getInitialQuantity());
+        ps.setBigDecimal(7, b.getUnitPrice());
+        ps.executeUpdate();
+        ResultSet keys = ps.getGeneratedKeys();
+        if (keys.next())
+            return keys.getInt(1);
+        return -1;
     }
 
     public boolean update(BatchDTO b) throws ClassNotFoundException, SQLException {

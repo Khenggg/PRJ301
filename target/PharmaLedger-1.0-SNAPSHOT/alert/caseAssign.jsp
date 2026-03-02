@@ -10,7 +10,7 @@
                     class="btn btn-secondary">← Chi tiết</a>
             </div>
             <div class="card" style="max-width:480px;">
-                <form action="${pageContext.request.contextPath}/CaseController" method="post">
+                <form action="${pageContext.request.contextPath}/CaseController" method="post" accept-charset="UTF-8">
                     <input type="hidden" name="action" value="Assign">
                     <input type="hidden" name="caseId" value="${ITEM_DATA.caseId}">
                     <div class="form-group">

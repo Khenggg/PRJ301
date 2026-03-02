@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8" %>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <jsp:include page="/common/header.jsp">
             <jsp:param name="pageTitle" value="Gợi ý nhập hàng" />
@@ -28,14 +29,14 @@
                 <div class="stat-card">
                     <div class="stat-icon yellow">⏰</div>
                     <div>
-                        <div class="stat-value">–</div>
+                        <div class="stat-value">${needIn7Days != null ? needIn7Days : 0}</div>
                         <div class="stat-label">Cần nhập trong 7 ngày</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon blue">💰</div>
                     <div>
-                        <div class="stat-value">–</div>
+                        <div class="stat-value"><c:choose><c:when test="${totalEstimatedCost != null}"><fmt:formatNumber value="${totalEstimatedCost}" maxFractionDigits="0" groupingUsed="true"/></c:when><c:otherwise>–</c:otherwise></c:choose></div>
                         <div class="stat-label">Ước tính chi phí</div>
                     </div>
                 </div>
@@ -63,7 +64,7 @@
                                         <tr>
                                             <td><strong>${r.drugName}</strong></td>
                                             <td><span class="badge badge-muted font-mono">${r.drugCode}</span></td>
-                                            <td class="text-center text-danger"><strong>${r.currentStock}</strong></td>
+                                            <td class="text-center text-danger"><strong>${r.quantity}</strong></td>
                                             <td class="text-center"><strong
                                                     class="text-success">${r.suggestedQty}</strong></td>
                                             <td>${r.unit}</td>

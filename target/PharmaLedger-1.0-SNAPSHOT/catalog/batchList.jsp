@@ -6,8 +6,17 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">📦</span> Quản lý lô thuốc</h2>
-                <a href="${pageContext.request.contextPath}/BatchController?action=Create" class="btn btn-primary">➕
-                    Thêm lô</a>
+                <div class="d-flex">
+                    <c:choose>
+                        <c:when test="${expiredOnly}">
+                            <a href="${pageContext.request.contextPath}/BatchController?action=List" class="btn btn-secondary">Chỉ lô còn hạn</a>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="${pageContext.request.contextPath}/BatchController?action=List&expiredOnly=1" class="btn btn-secondary">Chỉ lô đã hết hạn</a>
+                        </c:otherwise>
+                    </c:choose>
+                    <a href="${pageContext.request.contextPath}/InboundController?action=Create" class="btn btn-primary">📥 Tạo phiếu nhập (thêm thuốc/lô/NCC)</a>
+                </div>
             </div>
             <div class="card">
                 <div class="table-wrapper">

@@ -27,7 +27,8 @@ public class DBUtils {
         Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         String url = "jdbc:sqlserver://" + SERVER + ":" + PORT
                 + ";databaseName=" + DB_NAME
-                + ";encrypt=true;trustServerCertificate=false;loginTimeout=30";
+                + ";encrypt=true;trustServerCertificate=false;loginTimeout=30"
+                + ";sendStringParametersAsUnicode=true";
         return DriverManager.getConnection(url, USER_NAME, PASSWORD);
     }
 
@@ -42,7 +43,8 @@ public class DBUtils {
     public static Connection getTransactionConnection() throws SQLException {
         String url = "jdbc:sqlserver://" + SERVER + ":" + PORT
                 + ";databaseName=" + DB_NAME
-                + ";encrypt=true;trustServerCertificate=false;loginTimeout=30";
+                + ";encrypt=true;trustServerCertificate=false;loginTimeout=30"
+                + ";sendStringParametersAsUnicode=true";
         Connection conn = DriverManager.getConnection(url, USER_NAME, PASSWORD);
         conn.setAutoCommit(false);
         return conn;

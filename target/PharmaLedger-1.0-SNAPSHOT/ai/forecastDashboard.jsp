@@ -10,7 +10,36 @@
                     class="btn btn-primary">🔄 Gợi ý nhập hàng</a>
             </div>
 
-            <!-- Drug selector -->
+            <c:if test="${not empty param.error}">
+                <div class="alert alert-danger" style="margin-bottom:16px;">${param.error}</div>
+            </c:if>
+            <!-- Tạo dự báo bằng Gemini AI -->
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header"><span class="card-title">🤖 Tạo dự báo bằng AI (Gemini)</span></div>
+                <form action="${pageContext.request.contextPath}/ForecastController" method="get"
+                    class="d-flex flex-wrap" style="gap:8px;align-items:flex-end;padding:16px;">
+                    <input type="hidden" name="action" value="GenerateForecast">
+                    <div class="form-group" style="min-width:220px;">
+                        <label class="form-label">Thuốc</label>
+                        <select class="form-control" name="drugId" required>
+                            <option value="">-- Chọn thuốc --</option>
+                            <c:forEach var="d" items="${drugList}">
+                                <option value="${d.drugId}">[${d.drugCode}] ${d.drugName}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="form-group" style="min-width:100px;">
+                        <label class="form-label">Số ngày dự báo</label>
+                        <select class="form-control" name="horizonDays">
+                            <option value="7" selected>7</option>
+                            <option value="14">14</option>
+                            <option value="30">30</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">✨ Tạo dự báo AI</button>
+                </form>
+            </div>
+            <!-- Chọn thuốc để xem dự báo -->
             <div class="card" style="margin-bottom:16px;">
                 <form action="${pageContext.request.contextPath}/ForecastController" method="get"
                     class="d-flex flex-wrap" style="gap:8px;align-items:flex-end;">
@@ -53,7 +82,7 @@
                                             <td><span class="badge badge-info">${fs.forecastType}</span></td>
                                             <td><span class="badge badge-purple">${fs.modelName}</span></td>
                                             <td>${fs.createdAt}</td>
-                                            <td>${fs.periodDays} ngày</td>
+                                            <td>${fs.horizonDays} ngày</td>
                                             <td><a href="${pageContext.request.contextPath}/ForecastController?action=Detail&seriesId=${fs.seriesId}"
                                                     class="btn btn-secondary btn-sm">📈 Chi tiết</a></td>
                                         </tr>

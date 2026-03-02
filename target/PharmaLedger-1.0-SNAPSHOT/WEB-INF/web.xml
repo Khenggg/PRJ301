@@ -5,6 +5,24 @@
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
                              http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
 
+    <!-- ===== Context: Gemini API key (override via env GEMINI_API_KEY in production) ===== -->
+    <context-param>
+        <param-name>geminiApiKey</param-name>
+        <param-value>AIzaSyC7u4nLYxCwvywQ4eyfvtaZxoFmk_MVIIo</param-value>
+    </context-param>
+
+    <!-- ===== Encoding filter (UTF-8 for Vietnamese) – must be first ===== -->
+    <filter>
+        <filter-name>EncodingFilter</filter-name>
+        <filter-class>com.pharmaledger.filters.EncodingFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>EncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+        <dispatcher>FORWARD</dispatcher>
+    </filter-mapping>
+
     <!-- ===== Servlets ===== -->
     <servlet>
         <servlet-name>AuthController</servlet-name>

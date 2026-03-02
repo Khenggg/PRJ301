@@ -47,6 +47,10 @@
                             <div class="detail-value">${d.minStock}</div>
                         </div>
                         <div class="detail-item">
+                            <div class="detail-label">Tổng số lượng còn hạn</div>
+                            <div class="detail-value"><strong><c:out value="${totalStockInDate != null ? totalStockInDate : 0}"/> ${d.unit}</strong></div>
+                        </div>
+                        <div class="detail-item">
                             <div class="detail-label">Trạng thái</div>
                             <div class="detail-value">
                                 <c:choose>

@@ -14,7 +14,7 @@
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header"><span class="card-title">${not empty ITEM_DATA ? '✏️ Sửa vị trí' : '➕ Thêm
                             vị trí'}</span></div>
-                    <form action="${pageContext.request.contextPath}/LocationController" method="post">
+                    <form action="${pageContext.request.contextPath}/LocationController" method="post" accept-charset="UTF-8">
                         <input type="hidden" name="action" value="${not empty ITEM_DATA ? 'Update' : 'Create'}">
                         <c:if test="${not empty ITEM_DATA}"><input type="hidden" name="locationId"
                                 value="${ITEM_DATA.locationId}"></c:if>
@@ -75,7 +75,7 @@
                                                     <a href="${pageContext.request.contextPath}/LocationController?action=Update&locationId=${loc.locationId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
                                                     <form action="${pageContext.request.contextPath}/LocationController"
-                                                        method="post" style="display:inline"
+                                                        method="post" style="display:inline" accept-charset="UTF-8"
                                                         onsubmit="return confirm('Xóa vị trí này?')">
                                                         <input type="hidden" name="action" value="Delete"><input
                                                             type="hidden" name="locationId" value="${loc.locationId}">

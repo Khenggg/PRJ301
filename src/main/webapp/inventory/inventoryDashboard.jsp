@@ -27,21 +27,21 @@
                 <div class="stat-card">
                     <div class="stat-icon green">💊</div>
                     <div>
-                        <div class="stat-value">–</div>
+                        <div class="stat-value"><c:out value="${drugCount != null ? drugCount : '–'}"/></div>
                         <div class="stat-label">Loại thuốc</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon yellow">⏰</div>
                     <div>
-                        <div class="stat-value">–</div>
+                        <div class="stat-value"><c:out value="${nearExpiryCount != null ? nearExpiryCount : '–'}"/></div>
                         <div class="stat-label">Lô cận hạn 30 ngày</div>
                     </div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-icon red">📉</div>
                     <div>
-                        <div class="stat-value">–</div>
+                        <div class="stat-value"><c:out value="${lowStockCount != null ? lowStockCount : '–'}"/></div>
                         <div class="stat-label">Mặt hàng tồn thấp</div>
                     </div>
                 </div>

@@ -93,6 +93,7 @@ public class Constants {
     // Case pages
     public static final String PAGE_CASE_LIST = "alert/caseList.jsp";
     public static final String PAGE_CASE_DETAIL = "alert/caseDetail.jsp";
+    public static final String PAGE_CASE_CREATE = "alert/caseCreate.jsp";
     public static final String PAGE_CASE_ASSIGN = "alert/caseAssign.jsp";
     public static final String PAGE_CASE_CLOSE = "alert/caseClose.jsp";
 

@@ -12,7 +12,7 @@
             <div class="card" style="max-width:560px;">
                 <div class="alert-box warning" style="margin-bottom:16px;">⚠️ Sau khi đóng, case sẽ không thể chỉnh sửa
                     thêm.</div>
-                <form action="${pageContext.request.contextPath}/CaseController" method="post">
+                <form action="${pageContext.request.contextPath}/CaseController" method="post" accept-charset="UTF-8">
                     <input type="hidden" name="action" value="Close">
                     <input type="hidden" name="caseId" value="${ITEM_DATA.caseId}">
                     <div class="form-group">

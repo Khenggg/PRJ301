@@ -1,6 +1,8 @@
 -- =====================================================
--- PharmaLedger Auto Alert - Database Schema
--- SQL Server Script
+-- PharmaLedger - Database Schema (DDL only)
+-- SQL Server Script. Run this first; then run pharmaledger_testdata.sql
+-- to load data. Schema + testdata together define one "new" database.
+-- No separate migration scripts are used.
 -- =====================================================
 
 USE master;
@@ -15,6 +17,34 @@ GO
 
 USE PharmaLedger;
 GO
+
+-- =====================================================
+-- PHASE 0 (OPTIONAL): Drop all tables for fresh install
+-- Uncomment the block below when you want to recreate
+-- the database from scratch (e.g. "replace with new DB").
+-- =====================================================
+/*
+IF OBJECT_ID('dbo.Notifications', 'U') IS NOT NULL DROP TABLE dbo.Notifications;
+IF OBJECT_ID('dbo.NotificationChannels', 'U') IS NOT NULL DROP TABLE dbo.NotificationChannels;
+IF OBJECT_ID('dbo.ForecastPoints', 'U') IS NOT NULL DROP TABLE dbo.ForecastPoints;
+IF OBJECT_ID('dbo.ForecastSeries', 'U') IS NOT NULL DROP TABLE dbo.ForecastSeries;
+IF OBJECT_ID('dbo.CaseTickets', 'U') IS NOT NULL DROP TABLE dbo.CaseTickets;
+IF OBJECT_ID('dbo.AlertEvents', 'U') IS NOT NULL DROP TABLE dbo.AlertEvents;
+IF OBJECT_ID('dbo.StockLedger', 'U') IS NOT NULL DROP TABLE dbo.StockLedger;
+IF OBJECT_ID('dbo.OutboundLines', 'U') IS NOT NULL DROP TABLE dbo.OutboundLines;
+IF OBJECT_ID('dbo.OutboundOrders', 'U') IS NOT NULL DROP TABLE dbo.OutboundOrders;
+IF OBJECT_ID('dbo.InboundLines', 'U') IS NOT NULL DROP TABLE dbo.InboundLines;
+IF OBJECT_ID('dbo.InboundOrders', 'U') IS NOT NULL DROP TABLE dbo.InboundOrders;
+IF OBJECT_ID('dbo.InventoryBalances', 'U') IS NOT NULL DROP TABLE dbo.InventoryBalances;
+IF OBJECT_ID('dbo.Batches', 'U') IS NOT NULL DROP TABLE dbo.Batches;
+IF OBJECT_ID('dbo.BlockchainAnchors', 'U') IS NOT NULL DROP TABLE dbo.BlockchainAnchors;
+IF OBJECT_ID('dbo.AlertRules', 'U') IS NOT NULL DROP TABLE dbo.AlertRules;
+IF OBJECT_ID('dbo.Drugs', 'U') IS NOT NULL DROP TABLE dbo.Drugs;
+IF OBJECT_ID('dbo.Suppliers', 'U') IS NOT NULL DROP TABLE dbo.Suppliers;
+IF OBJECT_ID('dbo.InventoryLocations', 'U') IS NOT NULL DROP TABLE dbo.InventoryLocations;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL DROP TABLE dbo.Users;
+GO
+*/
 
 -- =====================================================
 -- CORE TABLES
@@ -109,11 +139,11 @@ CREATE TABLE InventoryBalances (
 -- INBOUND/OUTBOUND ORDERS
 -- =====================================================
 
--- InboundOrders table
+-- InboundOrders table (supplierId NULL when using draft supplier)
 CREATE TABLE InboundOrders (
     orderId INT IDENTITY(1,1) PRIMARY KEY,
     orderCode NVARCHAR(50) NOT NULL UNIQUE,
-    supplierId INT NOT NULL,
+    supplierId INT NULL,
     orderDate DATETIME NOT NULL DEFAULT GETDATE(),
     receivedDate DATETIME,
     status NVARCHAR(20) DEFAULT 'PENDING', -- PENDING, APPROVED, RECEIVED, CANCELLED
@@ -123,21 +153,42 @@ CREATE TABLE InboundOrders (
     approvedBy INT,
     createdAt DATETIME DEFAULT GETDATE(),
     updatedAt DATETIME DEFAULT GETDATE(),
+    draftSupplierCode NVARCHAR(50) NULL,
+    draftSupplierName NVARCHAR(200) NULL,
+    draftContactPerson NVARCHAR(100) NULL,
+    draftPhone NVARCHAR(20) NULL,
+    draftEmail NVARCHAR(100) NULL,
+    draftAddress NVARCHAR(500) NULL,
+    draftTaxCode NVARCHAR(50) NULL,
+    draftContractPrice DECIMAL(18,2) NULL,
     CONSTRAINT FK_InboundOrders_Suppliers FOREIGN KEY (supplierId) REFERENCES Suppliers(supplierId),
     CONSTRAINT FK_InboundOrders_CreatedBy FOREIGN KEY (createdBy) REFERENCES Users(userId),
-    CONSTRAINT FK_InboundOrders_ApprovedBy FOREIGN KEY (approvedBy) REFERENCES Users(userId)
+    CONSTRAINT FK_InboundOrders_ApprovedBy FOREIGN KEY (approvedBy) REFERENCES Users(userId),
+    CONSTRAINT CK_InboundOrders_SupplierOrDraft CHECK (supplierId IS NOT NULL OR (draftSupplierCode IS NOT NULL AND draftSupplierName IS NOT NULL))
 );
 
--- InboundLines table
+-- InboundLines table (batchId NULL when using draft drug+batch)
 CREATE TABLE InboundLines (
     lineId INT IDENTITY(1,1) PRIMARY KEY,
     orderId INT NOT NULL,
-    batchId INT NOT NULL,
+    batchId INT NULL,
     quantity INT NOT NULL,
     unitPrice DECIMAL(18,2),
     totalPrice DECIMAL(18,2),
+    draftDrugCode NVARCHAR(50) NULL,
+    draftDrugName NVARCHAR(200) NULL,
+    draftActiveIngredient NVARCHAR(200) NULL,
+    draftDosageForm NVARCHAR(100) NULL,
+    draftStrength NVARCHAR(50) NULL,
+    draftUnit NVARCHAR(50) NULL,
+    draftMinStock INT NULL,
+    draftDescription NVARCHAR(500) NULL,
+    draftBatchNumber NVARCHAR(100) NULL,
+    draftManufactureDate DATE NULL,
+    draftExpiryDate DATE NULL,
     CONSTRAINT FK_InboundLines_Orders FOREIGN KEY (orderId) REFERENCES InboundOrders(orderId),
-    CONSTRAINT FK_InboundLines_Batches FOREIGN KEY (batchId) REFERENCES Batches(batchId)
+    CONSTRAINT FK_InboundLines_Batches FOREIGN KEY (batchId) REFERENCES Batches(batchId),
+    CONSTRAINT CK_InboundLines_BatchOrDraft CHECK (batchId IS NOT NULL OR (draftDrugCode IS NOT NULL AND draftDrugName IS NOT NULL AND draftBatchNumber IS NOT NULL AND draftExpiryDate IS NOT NULL))
 );
 
 -- OutboundOrders table
@@ -353,38 +404,10 @@ CREATE INDEX IX_AlertEvents_DrugId ON AlertEvents(drugId);
 CREATE INDEX IX_AlertEvents_TriggeredAt ON AlertEvents(triggeredAt);
 
 -- =====================================================
--- DEFAULT DATA
+-- No default data in schema. Run pharmaledger_testdata.sql
+-- after this script to load Users, Locations, AlertRules, etc.
 -- =====================================================
 
--- Default admin user (password: admin123 - should be hashed in production)
-INSERT INTO Users (username, password, fullname, email, roleId)
-VALUES ('admin', 'admin123', N'System Administrator', 'admin@pharmaledger.com', 'AD');
-
--- Default pharmacist
-INSERT INTO Users (username, password, fullname, email, roleId)
-VALUES ('pharmacist', 'pharma123', N'Default Pharmacist', 'pharmacist@pharmaledger.com', 'PH');
-
--- Default auditor
-INSERT INTO Users (username, password, fullname, email, roleId)
-VALUES ('auditor', 'audit123', N'Default Auditor', 'auditor@pharmaledger.com', 'AU');
-
--- Default locations
-INSERT INTO InventoryLocations (locationCode, locationName, locationType)
-VALUES 
-    ('WH-MAIN', N'Kho chính', 'Warehouse'),
-    ('WH-COLD', N'Kho lạnh', 'Warehouse'),
-    ('CAB-01', N'Tủ thuốc 01', 'Cabinet'),
-    ('CAB-02', N'Tủ thuốc 02', 'Cabinet');
-
--- Default alert rules
-INSERT INTO AlertRules (ruleName, ruleType, threshold, thresholdUnit, severity)
-VALUES 
-    (N'Cảnh báo hết hàng', 'LOW_STOCK', 10, 'QUANTITY', 'HIGH'),
-    (N'Cảnh báo cận hạn 30 ngày', 'NEAR_EXPIRY', 30, 'DAYS', 'MEDIUM'),
-    (N'Cảnh báo cận hạn 7 ngày', 'NEAR_EXPIRY', 7, 'DAYS', 'CRITICAL'),
-    (N'Bất thường tiêu thụ', 'ANOMALY_CONSUMPTION', 200, 'PERCENTAGE', 'HIGH'),
-    (N'Bất thường điều chỉnh tồn', 'ANOMALY_ADJUSTMENT', 50, 'PERCENTAGE', 'HIGH');
-
 GO
-PRINT 'PharmaLedger database schema created successfully!';
+PRINT 'PharmaLedger database schema created successfully. Run pharmaledger_testdata.sql to load data.';
 GO

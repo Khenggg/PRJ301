@@ -16,7 +16,7 @@
                         <span class="card-title">${not empty ITEM_DATA ? '✏️ Sửa người dùng' : '➕ Thêm người dùng
                             mới'}</span>
                     </div>
-                    <form action="${pageContext.request.contextPath}/UserController" method="post">
+                    <form action="${pageContext.request.contextPath}/UserController" method="post" accept-charset="UTF-8">
                         <input type="hidden" name="action" value="${not empty ITEM_DATA ? 'Update' : 'Create'}">
                         <c:if test="${not empty ITEM_DATA}"><input type="hidden" name="userId"
                                 value="${ITEM_DATA.userId}"></c:if>
@@ -113,7 +113,7 @@
                                                     <a href="${pageContext.request.contextPath}/UserController?action=Update&userId=${u.userId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
                                                     <form action="${pageContext.request.contextPath}/UserController"
-                                                        method="post" style="display:inline"
+                                                        method="post" style="display:inline" accept-charset="UTF-8"
                                                         onsubmit="return confirm('Vô hiệu hóa?')">
                                                         <input type="hidden" name="action" value="Delete">
                                                         <input type="hidden" name="userId" value="${u.userId}">

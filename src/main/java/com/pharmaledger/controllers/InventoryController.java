@@ -58,6 +58,12 @@ public class InventoryController extends HttpServlet {
             throws Exception, ServletException, IOException {
         List<InventoryBalanceDTO> list = inventoryDAO.getDashboardSummary();
         req.setAttribute(Constants.ATTR_LIST, list);
+        int drugCount = (int) list.stream().map(InventoryBalanceDTO::getDrugCode).distinct().count();
+        req.setAttribute("drugCount", drugCount);
+        int nearExpiryCount = inventoryDAO.findNearExpiry(30).size();
+        req.setAttribute("nearExpiryCount", nearExpiryCount);
+        int lowStockCount = inventoryDAO.findLowStock().size();
+        req.setAttribute("lowStockCount", lowStockCount);
         req.getRequestDispatcher(Constants.PAGE_INVENTORY_DASHBOARD).forward(req, resp);
     }
 

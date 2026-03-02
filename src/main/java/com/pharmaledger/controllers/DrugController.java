@@ -1,6 +1,7 @@
 package com.pharmaledger.controllers;
 
 import com.pharmaledger.dao.DrugDAO;
+import com.pharmaledger.dao.InventoryDAO;
 import com.pharmaledger.dto.DrugDTO;
 import com.pharmaledger.utils.Constants;
 
@@ -17,6 +18,7 @@ import java.util.List;
 public class DrugController extends HttpServlet {
 
     private final DrugDAO drugDAO = new DrugDAO();
+    private final InventoryDAO inventoryDAO = new InventoryDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -37,8 +39,8 @@ public class DrugController extends HttpServlet {
                     showDetail(req, resp);
                     break;
                 case Constants.ACTION_CREATE:
-                    req.getRequestDispatcher(Constants.PAGE_DRUG_FORM).forward(req, resp);
-                    break;
+                    resp.sendRedirect(req.getContextPath() + "/InboundController?action=Create");
+                    return;
                 case Constants.ACTION_UPDATE:
                     showEditForm(req, resp);
                     break;
@@ -62,8 +64,8 @@ public class DrugController extends HttpServlet {
         try {
             switch (action) {
                 case Constants.ACTION_CREATE:
-                    createDrug(req, resp);
-                    break;
+                    resp.sendRedirect(req.getContextPath() + "/InboundController?action=Create");
+                    return;
                 case Constants.ACTION_UPDATE:
                     updateDrug(req, resp);
                     break;
@@ -103,6 +105,7 @@ public class DrugController extends HttpServlet {
         int id = Integer.parseInt(req.getParameter("drugId"));
         DrugDTO drug = drugDAO.findById(id);
         req.setAttribute(Constants.ATTR_ITEM, drug);
+        req.setAttribute("totalStockInDate", inventoryDAO.sumQuantityInStockByDrugId(id));
         req.getRequestDispatcher(Constants.PAGE_DRUG_DETAIL).forward(req, resp);
     }
 
@@ -112,13 +115,6 @@ public class DrugController extends HttpServlet {
         DrugDTO drug = drugDAO.findById(id);
         req.setAttribute(Constants.ATTR_ITEM, drug);
         req.getRequestDispatcher(Constants.PAGE_DRUG_FORM).forward(req, resp);
-    }
-
-    private void createDrug(HttpServletRequest req, HttpServletResponse resp)
-            throws Exception, IOException {
-        DrugDTO d = buildFromRequest(req);
-        drugDAO.insert(d);
-        resp.sendRedirect(req.getContextPath() + "/DrugController?action=List");
     }
 
     private void updateDrug(HttpServletRequest req, HttpServletResponse resp)

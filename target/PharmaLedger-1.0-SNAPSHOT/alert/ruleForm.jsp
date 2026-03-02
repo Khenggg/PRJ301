@@ -11,8 +11,8 @@
                     Danh sách quy tắc</a>
             </div>
             <div class="card">
-                <form action="${pageContext.request.contextPath}/AlertController" method="post">
-                    <input type="hidden" name="action" value="${isEdit ? 'UpdateRule' : 'CreateRule'}">
+                <form action="${pageContext.request.contextPath}/AlertController" method="post" accept-charset="UTF-8">
+                    <input type="hidden" name="action" value="${isEdit ? 'Update' : 'Create'}">
                     <c:if test="${isEdit}"><input type="hidden" name="ruleId" value="${ITEM_DATA.ruleId}"></c:if>
                     <div class="form-grid">
                         <div class="form-group"><label class="form-label">Tên quy tắc *</label><input

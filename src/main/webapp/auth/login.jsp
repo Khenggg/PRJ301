@@ -25,7 +25,7 @@
                     </c:if>
 
                     <form action="${pageContext.request.contextPath}/AuthController" method="post" id="login-form"
-                        class="login-form">
+                        class="login-form" accept-charset="UTF-8">
                         <input type="hidden" name="action" value="Login">
                         <div class="form-group">
                             <label class="form-label" for="username">Tên đăng nhập</label>

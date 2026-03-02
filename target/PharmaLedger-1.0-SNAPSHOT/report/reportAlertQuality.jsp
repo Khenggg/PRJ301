@@ -50,9 +50,17 @@
                     </div>
                 </div>
             </div>
-            <div class="chart-placeholder" style="margin:16px 0;">
-                <div class="chart-icon">📊</div>
-                <p>Biểu đồ cảnh báo theo loại và mức độ</p>
+            <c:if test="${not empty aiInsight}">
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-header"><span class="card-title">🤖 Gợi ý AI</span></div>
+                    <p style="padding:12px 16px;margin:0;">${aiInsight}</p>
+                </div>
+            </c:if>
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header"><span class="card-title">📊 Biểu đồ số lượng cảnh báo theo loại</span></div>
+                <div style="padding:16px;min-height:220px;">
+                    <canvas id="chartAlertQuality" width="400" height="200"></canvas>
+                </div>
             </div>
             <div class="card">
                 <div class="table-wrapper">
@@ -106,4 +114,18 @@
                 </div>
             </div>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (function() {
+                var chartLabelsJson = ${empty chartLabelsJson ? '[]' : chartLabelsJson};
+                var chartDataJson = ${empty chartDataJson ? '[]' : chartDataJson};
+                if (chartLabelsJson.length && document.getElementById('chartAlertQuality')) {
+                    new Chart(document.getElementById('chartAlertQuality'), {
+                        type: 'pie',
+                        data: { labels: chartLabelsJson, datasets: [{ data: chartDataJson, backgroundColor: ['#4a90d9','#e8a838','#c85050','#50c878'] }] },
+                        options: { responsive: true, plugins: { legend: { position: 'right' } } }
+                    });
+                }
+            })();
+        </script>
         <jsp:include page="/common/footer.jsp" />

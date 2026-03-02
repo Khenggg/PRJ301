@@ -34,7 +34,7 @@
                                             <td>${ib.locationName}</td>
                                             <td class="text-center"><strong class="text-danger">${ib.quantity}</strong>
                                             </td>
-                                            <td class="text-center">–</td>
+                                            <td class="text-center"><c:choose><c:when test="${ib.minStock != null}">${ib.minStock}</c:when><c:otherwise>–</c:otherwise></c:choose></td>
                                             <td>
                                                 <a href="${pageContext.request.contextPath}/InboundController?action=Create"
                                                     class="btn btn-primary btn-sm">📥 Đặt nhập</a>

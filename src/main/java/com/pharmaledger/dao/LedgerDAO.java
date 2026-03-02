@@ -6,7 +6,9 @@ import com.pharmaledger.utils.DBUtils;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Data Access Object for StockLedger table (audit trail)
@@ -178,5 +180,37 @@ public class LedgerDAO {
         ps.setString(10, sl.getReason());
         ps.setInt(11, sl.getUserId());
         return ps.executeUpdate() > 0;
+    }
+
+    /**
+     * Lấy tổng lượng xuất (OUTBOUND) theo ngày cho một thuốc, N ngày gần nhất.
+     * Dùng cho input dự báo Gemini.
+     */
+    public List<Map<String, Object>> getOutboundDailyByDrug(int drugId, int lastDays)
+            throws ClassNotFoundException, SQLException {
+        List<Map<String, Object>> result = new ArrayList<>();
+        String sql = "SELECT CAST(sl.transactionDate AS DATE) AS txDate, SUM(ABS(sl.quantity)) AS qty "
+                + "FROM StockLedger sl "
+                + "WHERE sl.drugId = ? AND sl.transactionType = 'OUTBOUND' "
+                + "  AND sl.transactionDate >= DATEADD(DAY, -?, CAST(GETDATE() AS DATE)) "
+                + "GROUP BY CAST(sl.transactionDate AS DATE) "
+                + "ORDER BY txDate ASC";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, drugId);
+            ps.setInt(2, lastDays);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("date", rs.getDate("txDate").toString());
+                row.put("quantity", rs.getInt("qty"));
+                result.add(row);
+            }
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return result;
     }
 }

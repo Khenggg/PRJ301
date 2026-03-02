@@ -1,12 +1,17 @@
 package com.pharmaledger.dao;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
+
 import com.pharmaledger.dto.AlertEventDTO;
 import com.pharmaledger.dto.AlertRuleDTO;
 import com.pharmaledger.utils.DBUtils;
-
-import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Data Access Object for AlertRules and AlertEvents tables
@@ -88,6 +93,22 @@ public class AlertDAO {
         return list;
     }
 
+    /** Chỉ lấy quy tắc đang bật (dùng cho đánh giá). */
+    public List<AlertRuleDTO> findActiveRules() throws ClassNotFoundException, SQLException {
+        List<AlertRuleDTO> list = new ArrayList<>();
+        String sql = "SELECT * FROM AlertRules WHERE isActive = 1 ORDER BY severity, ruleName";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            ResultSet rs = conn.prepareStatement(sql).executeQuery();
+            while (rs.next())
+                list.add(mapRule(rs));
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return list;
+    }
+
     public AlertRuleDTO findRuleById(int ruleId) throws ClassNotFoundException, SQLException {
         String sql = "SELECT * FROM AlertRules WHERE ruleId = ?";
         Connection conn = null;
@@ -147,6 +168,15 @@ public class AlertDAO {
         }
     }
 
+    public boolean deleteRule(int ruleId) throws ClassNotFoundException, SQLException {
+        String sql = "DELETE FROM AlertRules WHERE ruleId = ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, ruleId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     // ===================== EVENT READ =====================
 
     private static final String EVENT_JOIN = "SELECT ae.*, ar.ruleName, d.drugName, b.batchNumber, u.fullname AS acknowledgedByName "
@@ -159,14 +189,11 @@ public class AlertDAO {
     public List<AlertEventDTO> findAllEvents() throws ClassNotFoundException, SQLException {
         List<AlertEventDTO> list = new ArrayList<>();
         String sql = EVENT_JOIN + "ORDER BY ae.triggeredAt DESC";
-        Connection conn = null;
-        try {
-            conn = DBUtils.getConnection();
-            ResultSet rs = conn.prepareStatement(sql).executeQuery();
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next())
                 list.add(mapEvent(rs));
-        } finally {
-            DBUtils.closeConnection(conn);
         }
         return list;
     }
@@ -190,12 +217,27 @@ public class AlertDAO {
     public List<AlertEventDTO> findEventsByStatus(String status) throws ClassNotFoundException, SQLException {
         List<AlertEventDTO> list = new ArrayList<>();
         String sql = EVENT_JOIN + "WHERE ae.status = ? ORDER BY ae.triggeredAt DESC";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, status);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next())
+                    list.add(mapEvent(rs));
+            }
+        }
+        return list;
+    }
+
+    /** Cảnh báo chưa có case (để chọn khi tạo case từ trang Case). */
+    public List<AlertEventDTO> findEventsWithoutCase() throws ClassNotFoundException, SQLException {
+        List<AlertEventDTO> list = new ArrayList<>();
+        String sql = EVENT_JOIN
+                + "LEFT JOIN CaseTickets ct ON ae.eventId = ct.eventId "
+                + "WHERE ct.caseId IS NULL AND ae.status IN ('OPEN','ACKNOWLEDGED') ORDER BY ae.triggeredAt DESC";
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setString(1, status);
-            ResultSet rs = ps.executeQuery();
+            ResultSet rs = conn.prepareStatement(sql).executeQuery();
             while (rs.next())
                 list.add(mapEvent(rs));
         } finally {
@@ -260,6 +302,138 @@ public class AlertDAO {
             return ps.executeUpdate() > 0;
         } finally {
             DBUtils.closeConnection(conn);
+        }
+    }
+
+    // ===================== RULE EVALUATION (tạo sự kiện cảnh báo theo quy tắc) =====================
+
+    private boolean existsOpenEventForRuleBatch(int ruleId, int batchId) throws SQLException, ClassNotFoundException {
+        String sql = "SELECT 1 FROM AlertEvents WHERE ruleId = ? AND batchId = ? AND status IN ('OPEN','ACKNOWLEDGED')";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, ruleId);
+            ps.setInt(2, batchId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    private boolean existsOpenEventForRuleDrug(int ruleId, int drugId) throws SQLException, ClassNotFoundException {
+        String sql = "SELECT 1 FROM AlertEvents WHERE ruleId = ? AND drugId = ? AND status IN ('OPEN','ACKNOWLEDGED')";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, ruleId);
+            ps.setInt(2, drugId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** Đánh giá tất cả quy tắc đang bật và tạo sự kiện cảnh báo mới (tránh trùng). */
+    public void evaluateRules() throws ClassNotFoundException, SQLException {
+        List<AlertRuleDTO> rules = findActiveRules();
+        for (AlertRuleDTO r : rules) {
+            String type = r.getRuleType() != null ? r.getRuleType() : "";
+            switch (type) {
+                case "NEAR_EXPIRY":
+                    evaluateNearExpiry(r);
+                    break;
+                case "LOW_STOCK":
+                    evaluateLowStock(r);
+                    break;
+                case "EXPIRED":
+                    evaluateExpired(r);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+    private void evaluateNearExpiry(AlertRuleDTO rule) throws ClassNotFoundException, SQLException {
+        Integer th = rule.getThreshold();
+        int days = (th != null) ? th.intValue() : 30;
+        String sql = "SELECT DISTINCT b.batchId, b.drugId, b.batchNumber, d.drugName "
+                + "FROM InventoryBalances ib "
+                + "JOIN Batches b ON ib.batchId = b.batchId "
+                + "JOIN Drugs d ON b.drugId = d.drugId "
+                + "WHERE ib.quantity > 0 AND b.expiryDate >= CAST(GETDATE() AS DATE) "
+                + "AND b.expiryDate <= DATEADD(DAY, ?, CAST(GETDATE() AS DATE))";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, days);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int batchId = rs.getInt("batchId");
+                    if (existsOpenEventForRuleBatch(rule.getRuleId(), batchId)) continue;
+                    AlertEventDTO e = new AlertEventDTO();
+                    e.setRuleId(rule.getRuleId());
+                    e.setBatchId(batchId);
+                    e.setDrugId(rs.getInt("drugId"));
+                    e.setAlertType("NEAR_EXPIRY");
+                    e.setSeverity(rule.getSeverity() != null ? rule.getSeverity() : "MEDIUM");
+                    e.setTitle(rule.getRuleName() != null ? rule.getRuleName() : "Cận hạn");
+                    e.setDescription("Lô " + rs.getString("batchNumber") + " - " + rs.getString("drugName") + " còn " + days + " ngày hết hạn.");
+                    insertEvent(e);
+                }
+            }
+        }
+    }
+
+    private void evaluateLowStock(AlertRuleDTO rule) throws ClassNotFoundException, SQLException {
+        Integer th = rule.getThreshold();
+        int threshold = (th != null) ? th.intValue() : 0;
+        String sql = "SELECT b.drugId, d.drugName, SUM(ib.quantity) AS totalQty "
+                + "FROM InventoryBalances ib "
+                + "JOIN Batches b ON ib.batchId = b.batchId "
+                + "JOIN Drugs d ON b.drugId = d.drugId "
+                + "WHERE b.expiryDate >= CAST(GETDATE() AS DATE) "
+                + "GROUP BY b.drugId, d.drugName "
+                + "HAVING SUM(ib.quantity) < ?";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, threshold);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int drugId = rs.getInt("drugId");
+                    if (existsOpenEventForRuleDrug(rule.getRuleId(), drugId)) continue;
+                    AlertEventDTO e = new AlertEventDTO();
+                    e.setRuleId(rule.getRuleId());
+                    e.setDrugId(drugId);
+                    e.setAlertType("LOW_STOCK");
+                    e.setSeverity(rule.getSeverity() != null ? rule.getSeverity() : "MEDIUM");
+                    e.setTitle(rule.getRuleName() != null ? rule.getRuleName() : "Tồn thấp");
+                    e.setDescription("Thuốc " + rs.getString("drugName") + " tồn " + rs.getInt("totalQty") + " < " + threshold);
+                    insertEvent(e);
+                }
+            }
+        }
+    }
+
+    private void evaluateExpired(AlertRuleDTO rule) throws ClassNotFoundException, SQLException {
+        String sql = "SELECT DISTINCT b.batchId, b.drugId, b.batchNumber, d.drugName "
+                + "FROM InventoryBalances ib "
+                + "JOIN Batches b ON ib.batchId = b.batchId "
+                + "JOIN Drugs d ON b.drugId = d.drugId "
+                + "WHERE ib.quantity > 0 AND b.expiryDate < CAST(GETDATE() AS DATE)";
+        try (Connection conn = DBUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int batchId = rs.getInt("batchId");
+                if (existsOpenEventForRuleBatch(rule.getRuleId(), batchId)) continue;
+                AlertEventDTO e = new AlertEventDTO();
+                e.setRuleId(rule.getRuleId());
+                e.setBatchId(batchId);
+                e.setDrugId(rs.getInt("drugId"));
+                e.setAlertType("EXPIRED");
+                e.setSeverity(rule.getSeverity() != null ? rule.getSeverity() : "HIGH");
+                e.setTitle(rule.getRuleName() != null ? rule.getRuleName() : "Đã hết hạn");
+                e.setDescription("Lô " + rs.getString("batchNumber") + " - " + rs.getString("drugName") + " đã hết hạn.");
+                insertEvent(e);
+            }
         }
     }
 }

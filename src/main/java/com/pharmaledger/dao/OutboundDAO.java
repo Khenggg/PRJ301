@@ -170,6 +170,20 @@ public class OutboundDAO {
         return ps.executeUpdate() > 0;
     }
 
+    /** Hủy phiếu xuất (chỉ khi đang PENDING). */
+    public boolean cancel(int orderId) throws ClassNotFoundException, SQLException {
+        String sql = "UPDATE OutboundOrders SET status='CANCELLED', updatedAt=GETDATE() WHERE orderId=? AND status='PENDING'";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, orderId);
+            return ps.executeUpdate() > 0;
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+    }
+
     public boolean insertLine(OutboundLineDTO l) throws ClassNotFoundException, SQLException {
         String sql = "INSERT INTO OutboundLines (orderId, batchId, locationId, quantity) VALUES (?,?,?,?)";
         Connection conn = null;

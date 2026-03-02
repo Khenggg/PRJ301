@@ -42,9 +42,17 @@
                     </div>
                 </div>
             </div>
-            <div class="chart-placeholder" style="margin:16px 0;">
-                <div class="chart-icon">📊</div>
-                <p>Biểu đồ so sánh dự báo vs thực tế</p>
+            <c:if test="${not empty aiInsight}">
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-header"><span class="card-title">🤖 Gợi ý AI</span></div>
+                    <p style="padding:12px 16px;margin:0;">${aiInsight}</p>
+                </div>
+            </c:if>
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header"><span class="card-title">📊 Biểu đồ sai số MAPE</span></div>
+                <div style="padding:16px;min-height:220px;">
+                    <canvas id="chartForecastQuality" width="400" height="200"></canvas>
+                </div>
             </div>
             <div class="card">
                 <div class="table-wrapper">
@@ -102,4 +110,18 @@
                 </div>
             </div>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (function() {
+                var chartLabelsJson = ${empty chartLabelsJson ? '[]' : chartLabelsJson};
+                var chartDataJson = ${empty chartDataJson ? '[]' : chartDataJson};
+                if (chartLabelsJson.length && document.getElementById('chartForecastQuality')) {
+                    new Chart(document.getElementById('chartForecastQuality'), {
+                        type: 'bar',
+                        data: { labels: chartLabelsJson, datasets: [{ label: 'MAPE (%)', data: chartDataJson, backgroundColor: 'rgba(100,80,200,0.6)' }] },
+                        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                    });
+                }
+            })();
+        </script>
         <jsp:include page="/common/footer.jsp" />

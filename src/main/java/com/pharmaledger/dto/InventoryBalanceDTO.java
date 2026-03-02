@@ -1,6 +1,7 @@
 package com.pharmaledger.dto;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -21,6 +22,24 @@ public class InventoryBalanceDTO implements Serializable {
     private String drugCode;
     private String locationName;
     private Date expiryDate;
+    /** Số ngày còn lại đến hết hạn (chỉ có khi query near-expiry). */
+    private Integer daysRemaining;
+    /** Mức tồn tối thiểu (chỉ có khi query low-stock). */
+    private Integer minStock;
+    /** drugId (cho gợi ý nhập hàng). */
+    private Integer drugId;
+    /** Đơn vị (từ Drugs.unit). */
+    private String unit;
+    /** Số lượng gợi ý nhập (minStock - quantity, >= 0). */
+    private Integer suggestedQty;
+    /** Lý do gợi ý (vd: Tồn dưới mức tối thiểu). */
+    private String reason;
+    /** Độ ưu tiên: CRITICAL, HIGH, MEDIUM. */
+    private String priority;
+    /** Đơn giá trung bình (từ Batches) cho ước tính chi phí. */
+    private BigDecimal unitPrice;
+    /** Ước tính chi phí = suggestedQty * unitPrice. */
+    private BigDecimal estimatedCost;
 
     public InventoryBalanceDTO() {
     }
@@ -104,5 +123,77 @@ public class InventoryBalanceDTO implements Serializable {
 
     public void setExpiryDate(Date expiryDate) {
         this.expiryDate = expiryDate;
+    }
+
+    public Integer getDaysRemaining() {
+        return daysRemaining;
+    }
+
+    public void setDaysRemaining(Integer daysRemaining) {
+        this.daysRemaining = daysRemaining;
+    }
+
+    public Integer getMinStock() {
+        return minStock;
+    }
+
+    public void setMinStock(Integer minStock) {
+        this.minStock = minStock;
+    }
+
+    public Integer getDrugId() {
+        return drugId;
+    }
+
+    public void setDrugId(Integer drugId) {
+        this.drugId = drugId;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public Integer getSuggestedQty() {
+        return suggestedQty;
+    }
+
+    public void setSuggestedQty(Integer suggestedQty) {
+        this.suggestedQty = suggestedQty;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
+
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
+
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
+    public BigDecimal getEstimatedCost() {
+        return estimatedCost;
+    }
+
+    public void setEstimatedCost(BigDecimal estimatedCost) {
+        this.estimatedCost = estimatedCost;
     }
 }

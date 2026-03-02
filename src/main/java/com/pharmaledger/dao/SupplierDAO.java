@@ -61,6 +61,22 @@ public class SupplierDAO {
         return null;
     }
 
+    public SupplierDTO findByCode(String supplierCode) throws ClassNotFoundException, SQLException {
+        String sql = "SELECT * FROM Suppliers WHERE supplierCode = ?";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, supplierCode);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next())
+                return mapRow(rs);
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return null;
+    }
+
     public boolean insert(SupplierDTO s) throws ClassNotFoundException, SQLException {
         String sql = "INSERT INTO Suppliers (supplierCode, supplierName, contactPerson, phone, email, address, taxCode, contractPrice, isActive) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)";
@@ -80,6 +96,26 @@ public class SupplierDAO {
         } finally {
             DBUtils.closeConnection(conn);
         }
+    }
+
+    /** Insert và trả về supplierId (identity). Dùng connection có sẵn cho transaction. */
+    public int insertReturningId(SupplierDTO s, Connection conn) throws SQLException {
+        String sql = "INSERT INTO Suppliers (supplierCode, supplierName, contactPerson, phone, email, address, taxCode, contractPrice, isActive) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)";
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        ps.setString(1, s.getSupplierCode());
+        ps.setString(2, s.getSupplierName());
+        ps.setString(3, s.getContactPerson());
+        ps.setString(4, s.getPhone());
+        ps.setString(5, s.getEmail());
+        ps.setString(6, s.getAddress());
+        ps.setString(7, s.getTaxCode());
+        ps.setBigDecimal(8, s.getContractPrice());
+        ps.executeUpdate();
+        ResultSet keys = ps.getGeneratedKeys();
+        if (keys.next())
+            return keys.getInt(1);
+        return -1;
     }
 
     public boolean update(SupplierDTO s) throws ClassNotFoundException, SQLException {

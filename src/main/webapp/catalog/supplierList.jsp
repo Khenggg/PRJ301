@@ -6,8 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">🏪</span> Nhà cung cấp</h2>
-                <a href="${pageContext.request.contextPath}/SupplierController?action=Create" class="btn btn-primary">➕
-                    Thêm NCC</a>
+                <a href="${pageContext.request.contextPath}/InboundController?action=Create" class="btn btn-primary">📥 Tạo phiếu nhập (thêm thuốc/lô/NCC)</a>
             </div>
             <div class="card">
                 <div class="table-wrapper">
@@ -48,7 +47,7 @@
                                                     <a href="${pageContext.request.contextPath}/SupplierController?action=Update&supplierId=${s.supplierId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
                                                     <form action="${pageContext.request.contextPath}/SupplierController"
-                                                        method="post" style="display:inline"
+                                                        method="post" style="display:inline" accept-charset="UTF-8"
                                                         onsubmit="return confirm('Ngừng hợp tác?')">
                                                         <input type="hidden" name="action" value="Delete"><input
                                                             type="hidden" name="supplierId" value="${s.supplierId}">

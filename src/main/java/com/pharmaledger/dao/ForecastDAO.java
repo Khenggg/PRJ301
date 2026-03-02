@@ -5,6 +5,7 @@ import com.pharmaledger.dto.ForecastSeriesDTO;
 import com.pharmaledger.dto.InventoryBalanceDTO;
 import com.pharmaledger.utils.DBUtils;
 
+import java.math.RoundingMode;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -161,27 +162,49 @@ public class ForecastDAO {
     }
 
     /**
-     * Gợi ý bổ sung hàng: thuốc có minStock > tổng tồn kho hiện tại
+     * Gợi ý bổ sung hàng: thuốc có minStock > tổng tồn kho hiện tại (chỉ tồn còn hạn).
+     * Trả về đủ field cho trang reorderSuggest: drugId, unit, suggestedQty, reason, priority.
      */
     public List<InventoryBalanceDTO> getReorderSuggestions() throws ClassNotFoundException, SQLException {
         List<InventoryBalanceDTO> list = new ArrayList<>();
-        String sql = "SELECT d.drugCode, d.drugName, d.minStock, ISNULL(SUM(ib.quantity),0) AS quantity "
+        String sql = "SELECT d.drugId, d.drugCode, d.drugName, d.unit, d.minStock, "
+                + "ISNULL(SUM(CASE WHEN b.expiryDate >= CAST(GETDATE() AS DATE) THEN ib.quantity ELSE 0 END), 0) AS quantity, "
+                + "AVG(b.unitPrice) AS avgUnitPrice "
                 + "FROM Drugs d "
                 + "LEFT JOIN Batches b ON d.drugId = b.drugId "
                 + "LEFT JOIN InventoryBalances ib ON b.batchId = ib.batchId "
                 + "WHERE d.isActive = 1 "
-                + "GROUP BY d.drugCode, d.drugName, d.minStock "
-                + "HAVING ISNULL(SUM(ib.quantity),0) < d.minStock "
-                + "ORDER BY quantity";
+                + "GROUP BY d.drugId, d.drugCode, d.drugName, d.unit, d.minStock "
+                + "HAVING ISNULL(SUM(CASE WHEN b.expiryDate >= CAST(GETDATE() AS DATE) THEN ib.quantity ELSE 0 END), 0) < d.minStock "
+                + "ORDER BY quantity ASC";
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
             ResultSet rs = conn.prepareStatement(sql).executeQuery();
             while (rs.next()) {
                 InventoryBalanceDTO item = new InventoryBalanceDTO();
+                item.setDrugId(rs.getInt("drugId"));
                 item.setDrugCode(rs.getString("drugCode"));
                 item.setDrugName(rs.getString("drugName"));
-                item.setQuantity(rs.getInt("quantity"));
+                item.setUnit(rs.getString("unit"));
+                int minStock = rs.getInt("minStock");
+                int qty = rs.getInt("quantity");
+                item.setMinStock(minStock);
+                item.setQuantity(qty);
+                int suggested = Math.max(0, minStock - qty);
+                item.setSuggestedQty(suggested);
+                item.setReason("Tồn dưới mức tối thiểu");
+                if (qty <= 0)
+                    item.setPriority("CRITICAL");
+                else if (suggested > minStock / 2)
+                    item.setPriority("HIGH");
+                else
+                    item.setPriority("MEDIUM");
+                java.math.BigDecimal unitPrice = rs.getBigDecimal("avgUnitPrice");
+                item.setUnitPrice(unitPrice);
+                if (unitPrice != null && unitPrice.compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    item.setEstimatedCost(unitPrice.multiply(java.math.BigDecimal.valueOf(suggested)).setScale(0, RoundingMode.HALF_UP));
+                }
                 list.add(item);
             }
         } finally {

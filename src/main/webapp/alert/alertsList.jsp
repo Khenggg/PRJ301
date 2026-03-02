@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8" %>
     <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+    <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
         <jsp:include page="/common/header.jsp">
             <jsp:param name="pageTitle" value="Danh sách cảnh báo" />
         </jsp:include>
@@ -65,7 +66,7 @@
                                                     </c:otherwise>
                                                 </c:choose>
                                             </td>
-                                            <td>${ev.detectedAt}</td>
+                                            <td><fmt:formatDate value="${ev.triggeredAt}" pattern="dd/MM/yyyy HH:mm"/></td>
                                             <td>
                                                 <div class="d-flex">
                                                     <a href="${pageContext.request.contextPath}/AlertController?action=AlertDetail&eventId=${ev.eventId}"
@@ -73,20 +74,20 @@
                                                     <c:if test="${ev.status eq 'OPEN'}">
                                                         <form
                                                             action="${pageContext.request.contextPath}/AlertController"
-                                                            method="post" style="display:inline">
-                                                            <input type="hidden" name="action" value="AckAlert"><input
+                                                            method="post" style="display:inline" accept-charset="UTF-8">
+                                                            <input type="hidden" name="action" value="Acknowledge"><input
                                                                 type="hidden" name="eventId" value="${ev.eventId}">
-                                                            <button class="btn btn-warning btn-sm">✔ ACK</button>
+                                                            <button type="submit" class="btn btn-warning btn-sm">✔ ACK</button>
                                                         </form>
                                                     </c:if>
                                                     <c:if test="${ev.status ne 'RESOLVED'}">
                                                         <form
                                                             action="${pageContext.request.contextPath}/AlertController"
-                                                            method="post" style="display:inline">
+                                                            method="post" style="display:inline" accept-charset="UTF-8">
                                                             <input type="hidden" name="action"
                                                                 value="ResolveAlert"><input type="hidden" name="eventId"
                                                                 value="${ev.eventId}">
-                                                            <button class="btn btn-success btn-sm">✅</button>
+                                                            <button type="submit" class="btn btn-success btn-sm">✅</button>
                                                         </form>
                                                     </c:if>
                                                 </div>

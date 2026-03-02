@@ -14,7 +14,7 @@
                         class="btn btn-secondary">🤖 AI Giải thích</a>
                     <c:if test="${ev.status eq 'OPEN'}">
                         <form action="${pageContext.request.contextPath}/AlertController" method="post"
-                            style="display:inline">
+                            style="display:inline" accept-charset="UTF-8">
                             <input type="hidden" name="action" value="AckAlert"><input type="hidden" name="eventId"
                                 value="${ev.eventId}">
                             <button class="btn btn-warning">✔ Xác nhận</button>
@@ -22,7 +22,7 @@
                     </c:if>
                     <c:if test="${ev.status ne 'RESOLVED'}">
                         <form action="${pageContext.request.contextPath}/AlertController" method="post"
-                            style="display:inline">
+                            style="display:inline" accept-charset="UTF-8">
                             <input type="hidden" name="action" value="ResolveAlert"><input type="hidden" name="eventId"
                                 value="${ev.eventId}">
                             <button class="btn btn-success">✅ Giải quyết</button>

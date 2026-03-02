@@ -1,6 +1,8 @@
 package com.pharmaledger.controllers;
 
+import com.google.gson.Gson;
 import com.pharmaledger.dao.ReportDAO;
+import com.pharmaledger.service.GeminiService;
 import com.pharmaledger.utils.Constants;
 
 import javax.servlet.*;
@@ -8,6 +10,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -67,6 +70,8 @@ public class ReportController extends HttpServlet {
             throws Exception {
         List<Map<String, Object>> data = reportDAO.getStockoutRisk();
         req.setAttribute(Constants.ATTR_LIST, data);
+        buildStockoutChartData(data, req);
+        buildReportInsight(req, "Báo cáo nguy cơ hết hàng (Stockout). Số mặt hàng có nguy cơ: " + data.size() + ". Chi tiết: tồn hiện tại, tiêu thụ trung bình, số ngày còn tồn.", "aiInsight");
         req.getRequestDispatcher(Constants.PAGE_REPORT_STOCKOUT).forward(req, resp);
     }
 
@@ -84,6 +89,8 @@ public class ReportController extends HttpServlet {
         req.setAttribute(Constants.ATTR_LIST, data);
         req.setAttribute("fromDate", fromStr);
         req.setAttribute("toDate", toStr);
+        buildExpiryWasteChartData(data, req);
+        buildReportInsight(req, "Báo cáo thất thoát thuốc hết hạn. Số dòng: " + data.size() + ". Các khoản hủy theo lô và giá trị.", "aiInsight");
         req.getRequestDispatcher(Constants.PAGE_REPORT_EXPIRY_WASTE).forward(req, resp);
     }
 
@@ -121,6 +128,8 @@ public class ReportController extends HttpServlet {
         }
         req.setAttribute("totalAlerts", totalAlerts);
         req.setAttribute("resolvedAlerts", resolvedAlerts);
+        buildAlertQualityChartData(summaryData, req);
+        buildReportInsight(req, "Báo cáo chất lượng cảnh báo. Tổng cảnh báo: " + totalAlerts + ", đã giải quyết: " + resolvedAlerts + ". Theo từng loại rule.", "aiInsight");
         req.getRequestDispatcher(Constants.PAGE_REPORT_ALERT_QUALITY).forward(req, resp);
     }
 
@@ -129,8 +138,101 @@ public class ReportController extends HttpServlet {
      */
     private void showOpsLatencyReport(HttpServletRequest req, HttpServletResponse resp)
             throws Exception {
-        req.setAttribute("inboundLatency", reportDAO.getInboundLatency());
-        req.setAttribute("caseLatency", reportDAO.getCaseLatency());
+        List<Map<String, Object>> inbound = reportDAO.getInboundLatency();
+        List<Map<String, Object>> caseLat = reportDAO.getCaseLatency();
+        req.setAttribute("inboundLatency", inbound);
+        req.setAttribute("caseLatency", caseLat);
+        buildOpsLatencyChartData(inbound, caseLat, req);
+        buildReportInsight(req, "Báo cáo độ trễ vận hành. Phiếu nhập: " + inbound.size() + " bản ghi; Case: " + caseLat.size() + " bản ghi. Thời gian từ tạo đến duyệt/đóng (giờ).", "aiInsight");
         req.getRequestDispatcher(Constants.PAGE_REPORT_OPS_LATENCY).forward(req, resp);
+    }
+
+    private void buildReportInsight(HttpServletRequest req, String summaryForPrompt, String attrName) {
+        if (getServletContext() == null) return;
+        String key = GeminiService.getApiKey(getServletContext());
+        if (key == null) return;
+        String prompt = "Dựa trên báo cáo sau, viết 1 đến 2 câu tóm tắt hoặc gợi ý hành động bằng tiếng Việt. Chỉ trả về văn bản, không JSON.\n\n" + summaryForPrompt;
+        String insight = GeminiService.generateText(getServletContext(), prompt);
+        if (insight != null && !insight.isEmpty())
+            req.setAttribute(attrName, insight);
+    }
+
+    private static final Gson GSON = new Gson();
+
+    private void buildStockoutChartData(List<Map<String, Object>> data, HttpServletRequest req) {
+        List<String> labels = new ArrayList<>();
+        List<Number> values = new ArrayList<>();
+        for (Map<String, Object> row : data) {
+            Object name = row.get("drugName");
+            labels.add(name != null ? name.toString() : "");
+            Object stock = row.get("currentStock");
+            values.add(stock instanceof Number ? (Number) stock : 0);
+        }
+        req.setAttribute("chartLabels", labels);
+        req.setAttribute("chartData", values);
+        req.setAttribute("chartLabelsJson", GSON.toJson(labels));
+        req.setAttribute("chartDataJson", GSON.toJson(values));
+    }
+
+    private void buildExpiryWasteChartData(List<Map<String, Object>> data, HttpServletRequest req) {
+        List<String> labels = new ArrayList<>();
+        List<Number> values = new ArrayList<>();
+        for (Map<String, Object> row : data) {
+            String lbl = row.get("drugName") + " " + (row.get("batchNumber") != null ? row.get("batchNumber") : "");
+            labels.add(lbl.length() > 25 ? lbl.substring(0, 25) + "…" : lbl);
+            Object v = row.get("totalValue");
+            values.add(v != null && v instanceof Number ? (Number) v : 0);
+        }
+        req.setAttribute("chartLabels", labels);
+        req.setAttribute("chartData", values);
+        req.setAttribute("chartLabelsJson", GSON.toJson(labels));
+        req.setAttribute("chartDataJson", GSON.toJson(values));
+    }
+
+    private void buildForecastQualityChartData(List<Map<String, Object>> data, HttpServletRequest req) {
+        List<String> labels = new ArrayList<>();
+        List<Number> values = new ArrayList<>();
+        for (Map<String, Object> row : data) {
+            String lbl = row.get("drugName") + " " + (row.get("forecastDate") != null ? row.get("forecastDate").toString() : "");
+            labels.add(lbl.length() > 20 ? lbl.substring(0, 20) + "…" : lbl);
+            Object mape = row.get("mapeVal");
+            if (mape instanceof Number) values.add((Number) mape);
+            else values.add(0);
+        }
+        req.setAttribute("chartLabels", labels);
+        req.setAttribute("chartData", values);
+        req.setAttribute("chartLabelsJson", GSON.toJson(labels));
+        req.setAttribute("chartDataJson", GSON.toJson(values));
+    }
+
+    private void buildAlertQualityChartData(List<Map<String, Object>> data, HttpServletRequest req) {
+        List<String> labels = new ArrayList<>();
+        List<Number> values = new ArrayList<>();
+        for (Map<String, Object> row : data) {
+            labels.add(row.get("ruleType") != null ? row.get("ruleType").toString() : "");
+            Object total = row.get("total");
+            values.add(total instanceof Number ? (Number) total : 0);
+        }
+        req.setAttribute("chartLabels", labels);
+        req.setAttribute("chartData", values);
+    }
+
+    private void buildOpsLatencyChartData(List<Map<String, Object>> inbound, List<Map<String, Object>> caseLat, HttpServletRequest req) {
+        List<String> labels = new ArrayList<>();
+        List<Number> values = new ArrayList<>();
+        for (Map<String, Object> row : inbound) {
+            labels.add("IO:" + (row.get("orderCode") != null ? row.get("orderCode").toString() : ""));
+            Object h = row.get("latencyHours");
+            values.add(h instanceof Number ? (Number) h : 0);
+        }
+        for (Map<String, Object> row : caseLat) {
+            labels.add("C:" + (row.get("caseId") != null ? row.get("caseId").toString() : ""));
+            Object h = row.get("latencyHours");
+            values.add(h instanceof Number ? (Number) h : 0);
+        }
+        req.setAttribute("chartLabels", labels);
+        req.setAttribute("chartData", values);
+        req.setAttribute("chartLabelsJson", GSON.toJson(labels));
+        req.setAttribute("chartDataJson", GSON.toJson(values));
     }
 }

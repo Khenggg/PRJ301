@@ -55,6 +55,13 @@ public class CaseTicketDTO implements Serializable {
         this.caseCode = caseCode;
     }
 
+    /** Tiêu đề hiển thị = alert title hoặc case code */
+    public String getTitle() {
+        if (alertTitle != null && !alertTitle.isEmpty())
+            return alertTitle;
+        return caseCode != null ? caseCode : "";
+    }
+
     public Integer getAssigneeId() {
         return assigneeId;
     }

@@ -12,10 +12,11 @@
                     Danh sách</a>
             </div>
             <div class="card">
-                <form action="${pageContext.request.contextPath}/SupplierController" method="post">
+                <form action="${pageContext.request.contextPath}/SupplierController" method="post" accept-charset="UTF-8">
                     <input type="hidden" name="action" value="${isEdit ? 'Update' : 'Create'}">
                     <c:if test="${isEdit}"><input type="hidden" name="supplierId" value="${ITEM_DATA.supplierId}">
                     </c:if>
+                    <c:if test="${!isEdit && not empty param.returnUrl}"><input type="hidden" name="returnUrl" value="<c:out value='${param.returnUrl}'/>"></c:if>
                     <div class="form-grid">
                         <div class="form-group"><label class="form-label">Mã NCC *</label><input class="form-control"
                                 name="supplierCode" required placeholder="NCC-001" value="${ITEM_DATA.supplierCode}">
@@ -38,7 +39,7 @@
                                 class="form-control" name="address" rows="2">${ITEM_DATA.address}</textarea></div>
                     </div>
                     <div class="form-actions">
-                        <a href="${pageContext.request.contextPath}/SupplierController?action=List"
+                        <a href="${not empty param.returnUrl ? param.returnUrl : pageContext.request.contextPath.concat('/SupplierController?action=List')}"
                             class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">${isEdit ? '💾 Lưu' : '➕ Tạo'}</button>
                     </div>

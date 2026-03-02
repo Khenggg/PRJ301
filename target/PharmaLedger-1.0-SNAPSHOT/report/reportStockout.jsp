@@ -36,10 +36,18 @@
                 <button type="submit" class="btn btn-primary">Lọc</button>
             </form>
 
-            <!-- Chart placeholder -->
-            <div class="chart-placeholder" style="margin:16px 0;">
-                <div class="chart-icon">📊</div>
-                <p>Biểu đồ Stockout Risk theo thời gian</p>
+            <c:if test="${not empty aiInsight}">
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-header"><span class="card-title">🤖 Gợi ý AI</span></div>
+                    <p style="padding:12px 16px;margin:0;">${aiInsight}</p>
+                </div>
+            </c:if>
+
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header"><span class="card-title">📊 Biểu đồ tồn kho (nguy cơ hết hàng)</span></div>
+                <div style="padding:16px;min-height:220px;">
+                    <canvas id="chartStockout" width="400" height="200"></canvas>
+                </div>
             </div>
 
             <div class="card">
@@ -99,4 +107,21 @@
                 </div>
             </div>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (function() {
+                var chartLabelsJson = ${empty chartLabelsJson ? '[]' : chartLabelsJson};
+                var chartDataJson = ${empty chartDataJson ? '[]' : chartDataJson};
+                if (chartLabelsJson.length && document.getElementById('chartStockout')) {
+                    new Chart(document.getElementById('chartStockout'), {
+                        type: 'bar',
+                        data: {
+                            labels: chartLabelsJson,
+                            datasets: [{ label: 'Tồn hiện tại', data: chartDataJson, backgroundColor: 'rgba(74,144,217,0.6)' }]
+                        },
+                        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                    });
+                }
+            })();
+        </script>
         <jsp:include page="/common/footer.jsp" />

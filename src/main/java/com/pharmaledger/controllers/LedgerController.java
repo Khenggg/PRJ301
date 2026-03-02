@@ -60,6 +60,7 @@ public class LedgerController extends HttpServlet {
             throws Exception, ServletException, IOException {
         List<StockLedgerDTO> list = ledgerDAO.findAll();
         req.setAttribute(Constants.ATTR_LIST, list);
+        req.setAttribute("drugList", drugDAO.findAll());
         req.getRequestDispatcher(Constants.PAGE_LEDGER_LIST).forward(req, resp);
     }
 

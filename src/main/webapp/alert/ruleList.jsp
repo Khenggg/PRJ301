@@ -57,7 +57,7 @@
                                                     <a href="${pageContext.request.contextPath}/AlertController?action=Update&ruleId=${r.ruleId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
                                                     <form action="${pageContext.request.contextPath}/AlertController"
-                                                        method="post" style="display:inline"
+                                                        method="post" style="display:inline" accept-charset="UTF-8"
                                                         onsubmit="return confirm('Xóa quy tắc?')">
                                                         <input type="hidden" name="action" value="DeleteRule"><input
                                                             type="hidden" name="ruleId" value="${r.ruleId}">

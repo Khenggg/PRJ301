@@ -50,9 +50,17 @@
                     </div>
                 </div>
             </div>
-            <div class="chart-placeholder" style="margin:16px 0;">
-                <div class="chart-icon">📊</div>
-                <p>Biểu đồ độ trễ theo loại giao dịch và kỳ</p>
+            <c:if test="${not empty aiInsight}">
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-header"><span class="card-title">🤖 Gợi ý AI</span></div>
+                    <p style="padding:12px 16px;margin:0;">${aiInsight}</p>
+                </div>
+            </c:if>
+            <div class="card" style="margin-bottom:16px;">
+                <div class="card-header"><span class="card-title">📊 Biểu đồ thời gian xử lý (giờ)</span></div>
+                <div style="padding:16px;min-height:220px;">
+                    <canvas id="chartOpsLatency" width="400" height="200"></canvas>
+                </div>
             </div>
             <div class="two-col">
                 <div class="card">
@@ -123,4 +131,18 @@
                 </div>
             </div>
         </div>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            (function() {
+                var chartLabelsJson = ${empty chartLabelsJson ? '[]' : chartLabelsJson};
+                var chartDataJson = ${empty chartDataJson ? '[]' : chartDataJson};
+                if (chartLabelsJson.length && document.getElementById('chartOpsLatency')) {
+                    new Chart(document.getElementById('chartOpsLatency'), {
+                        type: 'bar',
+                        data: { labels: chartLabelsJson, datasets: [{ label: 'Giờ', data: chartDataJson, backgroundColor: 'rgba(74,144,217,0.6)' }] },
+                        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+                    });
+                }
+            })();
+        </script>
         <jsp:include page="/common/footer.jsp" />
