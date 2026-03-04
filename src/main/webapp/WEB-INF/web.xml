@@ -8,7 +8,7 @@
     <!-- ===== Context: Gemini API key (override via env GEMINI_API_KEY in production) ===== -->
     <context-param>
         <param-name>geminiApiKey</param-name>
-        <param-value>AIzaSyC7u4nLYxCwvywQ4eyfvtaZxoFmk_MVIIo</param-value>
+        <param-value>AIzaSyDegTF3WOjKGZF4SXGtU3tEVujXXtMyQJM</param-value>
     </context-param>
 
     <!-- ===== Encoding filter (UTF-8 for Vietnamese) – must be first ===== -->

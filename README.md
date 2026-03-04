@@ -124,7 +124,7 @@ mvn tomcat7:run
 ```
 
 - Ứng dụng chạy tại: **http://localhost:8080/**  
-- Tài khoản mặc định (sau khi chạy testdata): thường `admin` / `admin` (kiểm tra trong `pharmaledger_testdata.sql`).
+- Tài khoản mặc định (sau khi chạy testdata): thường `admin` / `admin123` (kiểm tra trong `pharmaledger_testdata.sql`).
 
 ---
 
