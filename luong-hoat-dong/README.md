@@ -7,6 +7,7 @@ Folder này chứa từng luồng hoạt động dưới dạng file riêng đ�
 | 1 | [01-luong-xu-ly-request.md](01-luong-xu-ly-request.md) | Luồng xử lý request chung (Filter → Controller → DAO → View) |
 | 2 | [02-dang-nhap-dang-xuat.md](02-dang-nhap-dang-xuat.md) | Đăng nhập / đăng xuất (chi tiết: lỗi, log, giải thích) |
 | 3 | [03-du-lieu-goc.md](03-du-lieu-goc.md) | Dữ liệu gốc (User, Thuốc, NCC, Lô, Vị trí kho) |
+| 3a | [03-user.md](03-user.md) | User (chi tiết: CRUD, lỗi, log, các luồng liên quan) |
 | 4 | [04-ton-kho.md](04-ton-kho.md) | Tồn kho (Dashboard, Search, NearExpiry, LowStock) |
 | 5 | [05-nhap-kho.md](05-nhap-kho.md) | Nhập kho (Inbound) |
 | 6 | [06-xuat-kho.md](06-xuat-kho.md) | Xuất kho (Outbound) |
