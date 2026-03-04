@@ -9,6 +9,9 @@ Folder này chứa từng luồng hoạt động dưới dạng file riêng đ�
 | 3 | [03-du-lieu-goc.md](03-du-lieu-goc.md) | Dữ liệu gốc (User, Thuốc, NCC, Lô, Vị trí kho) |
 | 3a | [03-user.md](03-user.md) | User (chi tiết: CRUD, lỗi, log, các luồng liên quan) |
 | 3b | [03-drug.md](03-drug.md) | Drug (chi tiết: CRUD, lỗi, log, các luồng liên quan) |
+| 3c | [03-supplier.md](03-supplier.md) | Supplier / Nhà cung cấp (chi tiết) |
+| 3d | [03-batch.md](03-batch.md) | Batch / Lô (chi tiết) |
+| 3e | [03-location.md](03-location.md) | Location / Vị trí kho (chi tiết) |
 | 4 | [04-ton-kho.md](04-ton-kho.md) | Tồn kho (Dashboard, Search, NearExpiry, LowStock) |
 | 5 | [05-nhap-kho.md](05-nhap-kho.md) | Nhập kho (Inbound) |
 | 6 | [06-xuat-kho.md](06-xuat-kho.md) | Xuất kho (Outbound) |

@@ -46,8 +46,8 @@ Chi tiết (lỗi, log, giải thích): xem [luong-hoat-dong/02-dang-nhap-dang-x
 
 Luồng chung: **Request (action)** → **Controller** → **DAO tương ứng** (UserDAO, DrugDAO, SupplierDAO, BatchDAO, LocationDAO) → forward/redirect JSP.
 
-Chi tiết luồng User (CRUD, lỗi, log, các luồng liên quan): xem [luong-hoat-dong/03-user.md](luong-hoat-dong/03-user.md).  
-Chi tiết luồng Drug (CRUD, lỗi, log, các luồng liên quan): xem [luong-hoat-dong/03-drug.md](luong-hoat-dong/03-drug.md).
+Chi tiết từng luồng (CRUD, lỗi, log, các luồng liên quan):  
+[User](luong-hoat-dong/03-user.md), [Drug](luong-hoat-dong/03-drug.md), [Supplier](luong-hoat-dong/03-supplier.md), [Batch](luong-hoat-dong/03-batch.md), [Location](luong-hoat-dong/03-location.md).
 
 ---
 
