@@ -187,6 +187,30 @@ public class AlertDAO {
         return null;
     }
 
+    /**
+     * Check if there is an OPEN alert event for same ruleId+drugId+batchId in last 24h (to avoid duplicate auto-alerts)
+     */
+    public boolean hasRecentOpenEvent(int ruleId, Integer drugId, Integer batchId) throws ClassNotFoundException, SQLException {
+        String sql = "SELECT 1 FROM AlertEvents WHERE ruleId=? AND status='OPEN' " +
+                "AND (drugId=? OR (? IS NULL AND drugId IS NULL)) " +
+                "AND (batchId=? OR (? IS NULL AND batchId IS NULL)) " +
+                "AND triggeredAt >= DATEADD(HOUR,-24,GETDATE())";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, ruleId);
+            ps.setObject(2, drugId);
+            ps.setObject(3, drugId);
+            ps.setObject(4, batchId);
+            ps.setObject(5, batchId);
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+    }
+
     public List<AlertEventDTO> findEventsByStatus(String status) throws ClassNotFoundException, SQLException {
         List<AlertEventDTO> list = new ArrayList<>();
         String sql = EVENT_JOIN + "WHERE ae.status = ? ORDER BY ae.triggeredAt DESC";

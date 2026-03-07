@@ -42,6 +42,7 @@ public class Constants {
     public static final String CONTROLLER_FORECAST = "ForecastController";
     public static final String CONTROLLER_REPORT = "ReportController";
     public static final String CONTROLLER_USER = "UserController";
+    public static final String CONTROLLER_NOTIFICATION_CHANNEL = "NotificationChannelController";
 
     // ==================== PAGE PATHS ====================
     // Auth pages
@@ -49,6 +50,8 @@ public class Constants {
     public static final String PAGE_USER_LIST = "admin/userList.jsp";
     public static final String PAGE_ROLE_LIST = "admin/roleList.jsp";
     public static final String PAGE_AUDIT_LOG = "admin/auditLog.jsp";
+    public static final String PAGE_CHANNEL_LIST = "admin/channelList.jsp";
+    public static final String PAGE_CHANNEL_FORM = "admin/channelForm.jsp";
 
     // Drug pages
     public static final String PAGE_DRUG_LIST = "catalog/drugList.jsp";

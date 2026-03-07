@@ -9,19 +9,32 @@
             </div>
 
             <!-- Filter -->
-            <form action="${pageContext.request.contextPath}/LedgerController" method="get" class="search-bar">
+            <form action="${pageContext.request.contextPath}/LedgerController" method="get" class="search-bar" style="flex-wrap:wrap;gap:12px;">
                 <input type="hidden" name="action" value="Search">
-                <select name="drugId" class="form-control" style="width:220px;">
-                    <option value="">-- Lọc theo thuốc --</option>
+                <select name="drugId" class="form-control" style="width:200px;">
+                    <option value="">-- Thuốc --</option>
                     <c:forEach var="d" items="${drugList}">
-                        <option value="${d.drugId}">[${d.drugCode}] ${d.drugName}</option>
+                        <option value="${d.drugId}" ${searchDrugId eq d.drugId ? 'selected' : ''}>[${d.drugCode}] ${d.drugName}</option>
                     </c:forEach>
                 </select>
-                <input type="date" name="fromDate" class="form-control" style="width:160px;">
-                <input type="date" name="toDate" class="form-control" style="width:160px;">
+                <select name="userId" class="form-control" style="width:160px;">
+                    <option value="">-- Người thực hiện --</option>
+                    <c:forEach var="u" items="${userList}">
+                        <option value="${u.userId}" ${searchUserId eq u.userId ? 'selected' : ''}>${u.fullname}</option>
+                    </c:forEach>
+                </select>
+                <select name="transactionType" class="form-control" style="width:130px;">
+                    <option value="">-- Loại GD --</option>
+                    <option value="INBOUND" ${searchTransactionType eq 'INBOUND' ? 'selected' : ''}>Nhập</option>
+                    <option value="OUTBOUND" ${searchTransactionType eq 'OUTBOUND' ? 'selected' : ''}>Xuất</option>
+                    <option value="ADJUSTMENT" ${searchTransactionType eq 'ADJUSTMENT' ? 'selected' : ''}>Điều chỉnh</option>
+                    <option value="TRANSFER" ${searchTransactionType eq 'TRANSFER' ? 'selected' : ''}>Điều chuyển</option>
+                    <option value="EXPIRED" ${searchTransactionType eq 'EXPIRED' ? 'selected' : ''}>Hết hạn</option>
+                </select>
+                <input type="date" name="fromDate" class="form-control" style="width:150px;" value="${searchFromDate}">
+                <input type="date" name="toDate" class="form-control" style="width:150px;" value="${searchToDate}">
                 <button type="submit" class="btn btn-primary">Lọc</button>
-                <a href="${pageContext.request.contextPath}/LedgerController?action=List" class="btn btn-secondary">Đặt
-                    lại</a>
+                <a href="${pageContext.request.contextPath}/LedgerController?action=List" class="btn btn-secondary">Đặt lại</a>
             </form>
 
             <div class="card">

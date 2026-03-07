@@ -34,6 +34,8 @@ public class MainController extends HttpServlet {
         CONTROLLER_MAP.put(Constants.CONTROLLER_CASE, "/controller/CaseController");
         CONTROLLER_MAP.put(Constants.CONTROLLER_FORECAST, "/controller/ForecastController");
         CONTROLLER_MAP.put(Constants.CONTROLLER_REPORT, "/controller/ReportController");
+        CONTROLLER_MAP.put(Constants.CONTROLLER_USER, "/controller/UserController");
+        CONTROLLER_MAP.put(Constants.CONTROLLER_NOTIFICATION_CHANNEL, "/controller/NotificationChannelController");
     }
 
     @Override

@@ -62,6 +62,10 @@
         <servlet-name>ReportController</servlet-name>
         <servlet-class>com.pharmaledger.controllers.ReportController</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>NotificationChannelController</servlet-name>
+        <servlet-class>com.pharmaledger.controllers.NotificationChannelController</servlet-class>
+    </servlet>
 
     <!-- ===== Servlet Mappings ===== -->
     <servlet-mapping>
@@ -119,6 +123,10 @@
     <servlet-mapping>
         <servlet-name>ReportController</servlet-name>
         <url-pattern>/ReportController</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>NotificationChannelController</servlet-name>
+        <url-pattern>/NotificationChannelController</url-pattern>
     </servlet-mapping>
 
     <!-- ===== Welcome file ===== -->

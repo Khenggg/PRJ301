@@ -21,7 +21,7 @@ public class ReportDAO {
     // ================================================================
     // 1. Báo cáo Stockout Risk
     // ================================================================
-    public List<Map<String, Object>> getStockoutRisk() throws SQLException {
+    public List<Map<String, Object>> getStockoutRisk() throws SQLException, ClassNotFoundException {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT d.drugId, d.drugCode, d.drugName, d.unit," +
                 "  ISNULL(SUM(ib.quantity), 0) AS CurrentStock," +
@@ -69,7 +69,7 @@ public class ReportDAO {
     // ================================================================
     // 2. Báo cáo Expiry Waste
     // ================================================================
-    public List<Map<String, Object>> getExpiryWaste(Date fromDate, Date toDate) throws SQLException {
+    public List<Map<String, Object>> getExpiryWaste(Date fromDate, Date toDate) throws SQLException, ClassNotFoundException {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT d.DrugName, b.BatchNumber, b.ExpiryDate," +
                 "  ABS(sl.Quantity) AS Quantity, b.UnitPrice," +
@@ -108,7 +108,7 @@ public class ReportDAO {
     // ================================================================
     // 3. Báo cáo Forecast Quality (MAPE)
     // ================================================================
-    public List<Map<String, Object>> getForecastQuality() throws SQLException {
+    public List<Map<String, Object>> getForecastQuality() throws SQLException, ClassNotFoundException {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT d.drugName, fs.modelName, fp.forecastDate," +
                 "  fp.predictedQuantity AS PredictedQty, ISNULL(actual.ActualQty,0) AS ActualQty," +
@@ -148,7 +148,7 @@ public class ReportDAO {
     // ================================================================
     // 4. Báo cáo Alert Quality
     // ================================================================
-    public List<Map<String, Object>> getAlertQuality() throws SQLException {
+    public List<Map<String, Object>> getAlertQuality() throws SQLException, ClassNotFoundException {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT ar.ruleType," +
                 "  COUNT(*) AS Total," +
@@ -186,7 +186,7 @@ public class ReportDAO {
     // ================================================================
     // 5. Báo cáo Ops Latency – phiếu nhập
     // ================================================================
-    public List<Map<String, Object>> getInboundLatency() throws SQLException {
+    public List<Map<String, Object>> getInboundLatency() throws SQLException, ClassNotFoundException {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT TOP 20 io.orderCode, io.orderDate, io.receivedDate AS approvedDate," +
                 "  DATEDIFF(HOUR, io.orderDate, io.receivedDate) AS LatencyHours" +
@@ -212,7 +212,7 @@ public class ReportDAO {
     // ================================================================
     // 6. Báo cáo Ops Latency – Case
     // ================================================================
-    public List<Map<String, Object>> getCaseLatency() throws SQLException {
+    public List<Map<String, Object>> getCaseLatency() throws SQLException, ClassNotFoundException {
         List<Map<String, Object>> result = new ArrayList<>();
         String sql = "SELECT TOP 20 ct.caseId, ct.caseCode AS title, ct.createdAt, ct.closedAt," +
                 "  DATEDIFF(HOUR, ct.createdAt, ct.closedAt) AS LatencyHours" +

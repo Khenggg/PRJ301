@@ -51,7 +51,8 @@ public class RoleFilter implements Filter {
                 uri.contains("OutboundController") ||
                 uri.contains("AlertController") ||
                 uri.contains("CaseController") ||
-                uri.contains("UserController")) {
+                uri.contains("UserController") ||
+                uri.contains("NotificationChannelController")) {
 
             if ("AU".equals(role)) {
                 res.sendRedirect(contextPath + "/InventoryController?action=Dashboard");

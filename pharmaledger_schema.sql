@@ -356,17 +356,17 @@ CREATE INDEX IX_AlertEvents_TriggeredAt ON AlertEvents(triggeredAt);
 -- DEFAULT DATA
 -- =====================================================
 
--- Default admin user (password: admin123 - should be hashed in production)
+-- Default admin user (password: admin123, stored as SHA-256 hash for PasswordUtils)
 INSERT INTO Users (username, password, fullname, email, roleId)
-VALUES ('admin', 'admin123', N'System Administrator', 'admin@pharmaledger.com', 'AD');
+VALUES ('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', N'System Administrator', 'admin@pharmaledger.com', 'AD');
 
--- Default pharmacist
+-- Default pharmacist (password: admin123 for demo, same hash as admin)
 INSERT INTO Users (username, password, fullname, email, roleId)
-VALUES ('pharmacist', 'pharma123', N'Default Pharmacist', 'pharmacist@pharmaledger.com', 'PH');
+VALUES ('pharmacist', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', N'Default Pharmacist', 'pharmacist@pharmaledger.com', 'PH');
 
--- Default auditor
+-- Default auditor (password: admin123 for demo)
 INSERT INTO Users (username, password, fullname, email, roleId)
-VALUES ('auditor', 'audit123', N'Default Auditor', 'auditor@pharmaledger.com', 'AU');
+VALUES ('auditor', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', N'Default Auditor', 'auditor@pharmaledger.com', 'AU');
 
 -- Default locations
 INSERT INTO InventoryLocations (locationCode, locationName, locationType)

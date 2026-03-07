@@ -12,7 +12,7 @@ import java.io.IOException;
 /**
  * Controller xác thực: đăng nhập / đăng xuất
  */
-@WebServlet(name = "AuthController", urlPatterns = { "/AuthController", "/controller/AuthController" })
+@WebServlet(name = "AuthController")
 public class AuthController extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAO();

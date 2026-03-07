@@ -1,6 +1,7 @@
 package com.pharmaledger.controllers;
 
 import com.pharmaledger.dao.InventoryDAO;
+import com.pharmaledger.dao.LocationDAO;
 import com.pharmaledger.dto.InventoryBalanceDTO;
 import com.pharmaledger.utils.Constants;
 
@@ -9,6 +10,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Controller dashboard tổng quan tồn kho, tra cứu, cận hạn, tồn thấp
@@ -17,6 +19,7 @@ import java.util.List;
 public class InventoryController extends HttpServlet {
 
     private final InventoryDAO inventoryDAO = new InventoryDAO();
+    private final LocationDAO locationDAO = new LocationDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -64,11 +67,38 @@ public class InventoryController extends HttpServlet {
     private void showSearch(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, ServletException, IOException {
         String keyword = req.getParameter("keyword");
-        List<InventoryBalanceDTO> list = (keyword != null && !keyword.isEmpty())
-                ? inventoryDAO.search(keyword)
-                : inventoryDAO.getDashboardSummary();
+        String locStr = req.getParameter("locationId");
+        String daysStr = req.getParameter("maxDaysToExpiry");
+        String belowMinStr = req.getParameter("belowMinStock");
+        String pageStr = req.getParameter("page");
+        int page = (pageStr != null && !pageStr.isEmpty()) ? Math.max(1, Integer.parseInt(pageStr)) : 1;
+        int pageSize = 20;
+
+        Integer locationId = (locStr != null && !locStr.isEmpty()) ? Integer.parseInt(locStr) : null;
+        Integer maxDaysToExpiry = (daysStr != null && !daysStr.isEmpty()) ? Integer.parseInt(daysStr) : null;
+        Boolean belowMinStock = "1".equals(belowMinStr) || "true".equalsIgnoreCase(belowMinStr) ? Boolean.TRUE : null;
+
+        boolean hasFilters = (keyword != null && !keyword.isEmpty()) || (locationId != null && locationId > 0)
+                || (maxDaysToExpiry != null && maxDaysToExpiry > 0) || Boolean.TRUE.equals(belowMinStock);
+
+        Map<String, Object> result = inventoryDAO.searchAdvanced(
+                (keyword != null && !keyword.isEmpty()) ? keyword : null,
+                locationId, maxDaysToExpiry, belowMinStock, page, pageSize);
+        @SuppressWarnings("unchecked")
+        List<InventoryBalanceDTO> list = (List<InventoryBalanceDTO>) result.get("list");
+        int totalCount = (Integer) result.get("totalCount");
+
         req.setAttribute(Constants.ATTR_LIST, list);
         req.setAttribute("keyword", keyword);
+        req.setAttribute("locationId", locationId);
+        req.setAttribute("maxDaysToExpiry", maxDaysToExpiry);
+        req.setAttribute("belowMinStock", belowMinStock);
+        req.setAttribute("locationList", locationDAO.findAll());
+        req.setAttribute("totalCount", totalCount);
+        req.setAttribute("page", page);
+        req.setAttribute("pageSize", pageSize);
+        req.setAttribute("totalPages", (int) Math.ceil((double) totalCount / pageSize));
+        req.setAttribute("hasFilters", hasFilters);
         req.getRequestDispatcher(Constants.PAGE_STOCK_SEARCH).forward(req, resp);
     }
 

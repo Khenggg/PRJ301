@@ -126,6 +126,8 @@
                                     <ul class="sidebar-nav">
                                         <li><a href="<%= ctx %>/UserController?action=List"><span
                                                     class="nav-icon">👤</span>Người dùng</a></li>
+                                        <li><a href="<%= ctx %>/NotificationChannelController?action=List"><span
+                                                    class="nav-icon">📬</span>Kênh thông báo</a></li>
                                     </ul>
                                 </div>
                             </c:if>

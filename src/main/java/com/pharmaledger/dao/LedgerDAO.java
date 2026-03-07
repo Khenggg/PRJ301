@@ -118,14 +118,47 @@ public class LedgerDAO {
 
     public List<StockLedgerDTO> findByDateRange(Date fromDate, Date toDate)
             throws ClassNotFoundException, SQLException {
+        return search(null, null, null, fromDate, toDate);
+    }
+
+    /**
+     * Search ledger by drugId, userId, transactionType, fromDate, toDate (any combo).
+     */
+    public List<StockLedgerDTO> search(Integer drugId, Integer userId, String transactionType,
+            Date fromDate, Date toDate) throws ClassNotFoundException, SQLException {
         List<StockLedgerDTO> list = new ArrayList<>();
-        String sql = JOIN_SQL + "WHERE sl.transactionDate BETWEEN ? AND ? ORDER BY sl.transactionDate DESC";
+        StringBuilder where = new StringBuilder(" 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (drugId != null && drugId > 0) {
+            where.append(" AND sl.drugId = ? ");
+            params.add(drugId);
+        }
+        if (userId != null && userId > 0) {
+            where.append(" AND sl.userId = ? ");
+            params.add(userId);
+        }
+        if (transactionType != null && !transactionType.isEmpty()) {
+            where.append(" AND sl.transactionType = ? ");
+            params.add(transactionType);
+        }
+        if (fromDate != null) {
+            where.append(" AND sl.transactionDate >= ? ");
+            params.add(new Timestamp(fromDate.getTime()));
+        }
+        if (toDate != null) {
+            where.append(" AND sl.transactionDate <= ? ");
+            params.add(new Timestamp(toDate.getTime()));
+        }
+
+        String sql = JOIN_SQL + "WHERE " + where + " ORDER BY sl.transactionDate DESC";
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setTimestamp(1, new Timestamp(fromDate.getTime()));
-            ps.setTimestamp(2, new Timestamp(toDate.getTime()));
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
             ResultSet rs = ps.executeQuery();
             while (rs.next())
                 list.add(mapRow(rs));
@@ -135,7 +168,7 @@ public class LedgerDAO {
         return list;
     }
 
-    public boolean insert(StockLedgerDTO sl) throws ClassNotFoundException, SQLException {
+    public int insert(StockLedgerDTO sl) throws ClassNotFoundException, SQLException {
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
@@ -145,12 +178,12 @@ public class LedgerDAO {
         }
     }
 
-    /** insert overload dùng connection có sẵn (cho transaction) */
-    public boolean insert(StockLedgerDTO sl, Connection conn) throws SQLException {
+    /** insert overload dùng connection có sẵn (cho transaction). Returns generated ledgerId or -1. */
+    public int insert(StockLedgerDTO sl, Connection conn) throws SQLException {
         String sql = "INSERT INTO StockLedger (drugId, batchId, locationId, transactionType, quantity, "
                 + "balanceBefore, balanceAfter, referenceType, referenceId, reason, userId) "
                 + "VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        PreparedStatement ps = conn.prepareStatement(sql);
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ps.setInt(1, sl.getDrugId());
         if (sl.getBatchId() != null)
             ps.setInt(2, sl.getBatchId());
@@ -177,6 +210,10 @@ public class LedgerDAO {
             ps.setNull(9, Types.INTEGER);
         ps.setString(10, sl.getReason());
         ps.setInt(11, sl.getUserId());
-        return ps.executeUpdate() > 0;
+        ps.executeUpdate();
+        ResultSet keys = ps.getGeneratedKeys();
+        if (keys != null && keys.next())
+            return keys.getInt(1);
+        return -1;
     }
 }

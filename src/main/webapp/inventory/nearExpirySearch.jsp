@@ -19,8 +19,10 @@
                 </select>
                 <button type="submit" class="btn btn-warning">⏰ Lọc</button>
             </form>
-            <div class="alert-box warning">⚠️ Hiển thị các lô có ngày hết hạn trong <strong>${days} ngày tới</strong> và
-                còn tồn kho.</div>
+            <div class="alert-box warning">⚠️ Hiển thị các lô có ngày hết hạn trong <strong>${days} ngày tới</strong> và còn tồn kho.</div>
+            <div class="alert-box info" style="margin-top:8px;">
+                <strong>Gợi ý luân chuyển:</strong> Ưu tiên xuất trước (FIFO); có thể điều chuyển sang kho/khoa có tiêu thụ cao để giảm lãng phí.
+            </div>
             <div class="card">
                 <div class="table-wrapper">
                     <table>
@@ -32,6 +34,7 @@
                                 <th>Số lượng</th>
                                 <th>Ngày hết hạn</th>
                                 <th>Còn lại (ngày)</th>
+                                <th>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -44,13 +47,26 @@
                                             <td>${ib.locationName}</td>
                                             <td class="text-center">${ib.quantity}</td>
                                             <td><span class="badge badge-warning">${ib.expiryDate}</span></td>
-                                            <td class="text-center text-warning">–</td>
+                                            <td class="text-center">
+                                                <c:choose>
+                                                    <c:when test="${ib.daysToExpiry != null && ib.daysToExpiry < 0}"><span class="badge badge-danger">Đã hết hạn</span></c:when>
+                                                    <c:when test="${ib.daysToExpiry != null && ib.daysToExpiry < 7}"><span class="badge badge-danger">${ib.daysToExpiry}</span></c:when>
+                                                    <c:when test="${ib.daysToExpiry != null}"><span class="text-warning">${ib.daysToExpiry}</span></c:when>
+                                                    <c:otherwise>–</c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td>
+                                                <a href="${pageContext.request.contextPath}/OutboundController?action=Create" class="btn-link">📤 Xuất</a>
+                                                <c:if test="${ib.drugId != null}">
+                                                    | <a href="${pageContext.request.contextPath}/LedgerController?action=Search&drugId=${ib.drugId}" class="btn-link">Sổ cái</a>
+                                                </c:if>
+                                            </td>
                                         </tr>
                                     </c:forEach>
                                 </c:when>
                                 <c:otherwise>
                                     <tr>
-                                        <td colspan="6">
+                                        <td colspan="7">
                                             <div class="empty-state">
                                                 <div class="empty-icon">✅</div>
                                                 <p>Không có lô nào cận hạn trong ${days} ngày tới</p>

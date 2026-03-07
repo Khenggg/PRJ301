@@ -8,21 +8,28 @@
             <div class="page-header">
                 <h2><span class="icon">🔍</span> Tra cứu tồn kho</h2>
             </div>
-            <form action="${pageContext.request.contextPath}/InventoryController" method="get" class="search-bar">
+            <form action="${pageContext.request.contextPath}/InventoryController" method="get" class="search-bar" style="flex-wrap:wrap;gap:12px;align-items:center;">
                 <input type="hidden" name="action" value="Search">
-                <div class="search-input-wrap">
+                <div class="search-input-wrap" style="min-width:200px;">
                     <span class="search-icon">🔍</span>
-                    <input type="text" name="keyword" class="form-control" placeholder="Tên thuốc, mã thuốc, số lô..."
-                        value="${keyword}">
+                    <input type="text" name="keyword" class="form-control" placeholder="Tên thuốc, mã, hoạt chất, số lô" value="${keyword}">
                 </div>
+                <select name="locationId" class="form-control" style="width:160px;">
+                    <option value="">-- Tất cả vị trí --</option>
+                    <c:forEach var="loc" items="${locationList}">
+                        <option value="${loc.locationId}" ${locationId eq loc.locationId ? 'selected' : ''}>${loc.locationName}</option>
+                    </c:forEach>
+                </select>
+                <input type="number" name="maxDaysToExpiry" class="form-control" placeholder="Ngày tới hạn (tối đa)" value="${maxDaysToExpiry}" style="width:140px;" min="1">
+                <label style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
+                    <input type="checkbox" name="belowMinStock" value="1" ${belowMinStock ? 'checked' : ''}> Dưới min
+                </label>
                 <button type="submit" class="btn btn-primary">Tìm kiếm</button>
-                <a href="${pageContext.request.contextPath}/InventoryController?action=Dashboard"
-                    class="btn btn-secondary">← Dashboard</a>
+                <a href="${pageContext.request.contextPath}/InventoryController?action=Dashboard" class="btn btn-secondary">← Dashboard</a>
             </form>
-            <c:if test="${not empty keyword}">
-                <p class="text-muted mt-8">Kết quả cho: <strong>"${keyword}"</strong> — ${fn:length(LIST_DATA)} lô tìm
-                    thấy</p>
-            </c:if>
+            <p class="text-muted mt-8">${totalCount} lô tìm thấy
+                <c:if test="${totalPages > 1}"> — Trang ${page}/${totalPages}</c:if>
+            </p>
             <div class="card">
                 <div class="table-wrapper">
                     <table>
@@ -34,6 +41,7 @@
                                 <th>Vị trí</th>
                                 <th>Số lượng</th>
                                 <th>Ngày hết hạn</th>
+                                <th>Thao tác</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -47,16 +55,21 @@
                                             <td>${ib.locationName}</td>
                                             <td class="text-center"><strong>${ib.quantity}</strong></td>
                                             <td style="color:var(--warning);">${ib.expiryDate}</td>
+                                            <td>
+                                                <a href="${pageContext.request.contextPath}/BatchController?action=Update&batchId=${ib.batchId}" class="btn-link">Chi tiết lô</a>
+                                                <c:if test="${ib.drugId != null}">
+                                                    | <a href="${pageContext.request.contextPath}/LedgerController?action=Search&drugId=${ib.drugId}" class="btn-link">Sổ cái</a>
+                                                </c:if>
+                                            </td>
                                         </tr>
                                     </c:forEach>
                                 </c:when>
                                 <c:otherwise>
                                     <tr>
-                                        <td colspan="6">
+                                        <td colspan="7">
                                             <div class="empty-state">
                                                 <div class="empty-icon">🔍</div>
-                                                <p>Không có kết quả${not empty keyword ? ' cho
-                                                    &quot;'.concat(keyword).concat('&quot;') : ''}</p>
+                                                <p>Không có kết quả. Thử thay đổi bộ lọc.</p>
                                             </div>
                                         </td>
                                     </tr>
@@ -66,5 +79,16 @@
                     </table>
                 </div>
             </div>
+            <c:if test="${totalPages > 1}">
+                <div class="pagination" style="margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <c:if test="${page > 1}">
+                        <a href="?action=Search&keyword=${keyword}&locationId=${locationId}&maxDaysToExpiry=${maxDaysToExpiry}&belowMinStock=${belowMinStock ? 1 : ''}&page=${page - 1}" class="btn btn-secondary">← Trước</a>
+                    </c:if>
+                    <span>Trang ${page} / ${totalPages}</span>
+                    <c:if test="${page < totalPages}">
+                        <a href="?action=Search&keyword=${keyword}&locationId=${locationId}&maxDaysToExpiry=${maxDaysToExpiry}&belowMinStock=${belowMinStock ? 1 : ''}&page=${page + 1}" class="btn btn-secondary">Sau →</a>
+                    </c:if>
+                </div>
+            </c:if>
         </div>
         <jsp:include page="/common/footer.jsp" />
