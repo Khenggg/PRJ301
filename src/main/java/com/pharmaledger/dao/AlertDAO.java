@@ -57,6 +57,17 @@ public class AlertDAO {
         } catch (SQLException ignored) {
         }
         try {
+            e.setRuleType(rs.getString("ruleType"));
+        } catch (SQLException ignored) {
+        }
+        try {
+            int thresholdValue = rs.getInt("thresholdValue");
+            if (!rs.wasNull()) {
+                e.setThresholdValue(thresholdValue);
+            }
+        } catch (SQLException ignored) {
+        }
+        try {
             e.setDrugName(rs.getString("drugName"));
         } catch (SQLException ignored) {
         }
@@ -149,7 +160,8 @@ public class AlertDAO {
 
     // ===================== EVENT READ =====================
 
-    private static final String EVENT_JOIN = "SELECT ae.*, ar.ruleName, d.drugName, b.batchNumber, u.fullname AS acknowledgedByName "
+    private static final String EVENT_JOIN = "SELECT ae.*, ar.ruleName, ar.ruleType, ar.threshold AS thresholdValue, "
+            + "d.drugName, b.batchNumber, u.fullname AS acknowledgedByName "
             + "FROM AlertEvents ae "
             + "JOIN AlertRules ar ON ae.ruleId = ar.ruleId "
             + "LEFT JOIN Drugs d ON ae.drugId = d.drugId "

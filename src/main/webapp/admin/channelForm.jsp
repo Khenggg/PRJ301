@@ -6,10 +6,11 @@
 <div class="page-content">
     <div class="page-header">
         <h2>${ITEM_DATA != null ? 'Sửa' : 'Thêm'} kênh thông báo</h2>
-        <a href="${pageContext.request.contextPath}/NotificationChannelController?action=List" class="btn btn-secondary">← Danh sách</a>
+        <a href="${pageContext.request.contextPath}/MainController?controller=NotificationChannelController&action=List" class="btn btn-secondary">← Danh sách</a>
     </div>
     <div class="card">
-        <form action="${pageContext.request.contextPath}/NotificationChannelController" method="post">
+        <form action="${pageContext.request.contextPath}/MainController" method="post">
+            <input type="hidden" name="controller" value="NotificationChannelController">
             <input type="hidden" name="action" value="${ITEM_DATA != null ? 'Update' : 'Create'}">
             <c:if test="${ITEM_DATA != null}"><input type="hidden" name="channelId" value="${ITEM_DATA.channelId}"></c:if>
             <div class="form-group">
@@ -40,7 +41,7 @@
             </c:if>
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Lưu</button>
-                <a href="${pageContext.request.contextPath}/NotificationChannelController?action=List" class="btn btn-secondary">Hủy</a>
+                <a href="${pageContext.request.contextPath}/MainController?controller=NotificationChannelController&action=List" class="btn btn-secondary">Hủy</a>
             </div>
         </form>
     </div>

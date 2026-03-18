@@ -5,6 +5,7 @@ import com.pharmaledger.dao.BlockchainAnchorDAO;
 import com.pharmaledger.dao.InboundDAO;
 import com.pharmaledger.dao.InventoryDAO;
 import com.pharmaledger.dao.LedgerDAO;
+import com.pharmaledger.dao.LocationDAO;
 import com.pharmaledger.dao.SupplierDAO;
 import com.pharmaledger.dto.*;
 import com.pharmaledger.utils.Constants;
@@ -19,12 +20,13 @@ import java.math.BigDecimal;
 /**
  * Controller quản lý phiếu nhập kho
  */
-@WebServlet(name = "InboundController", urlPatterns = { "/InboundController", "/controller/InboundController" })
+@WebServlet(name = "InboundController", urlPatterns = { "/controller/InboundController" })
 public class InboundController extends HttpServlet {
 
     private final InboundDAO inboundDAO = new InboundDAO();
     private final SupplierDAO supplierDAO = new SupplierDAO();
     private final BatchDAO batchDAO = new BatchDAO();
+    private final LocationDAO locationDAO = new LocationDAO();
     private final InventoryDAO inventoryDAO = new InventoryDAO();
     private final LedgerDAO ledgerDAO = new LedgerDAO();
     private final BlockchainAnchorDAO blockchainAnchorDAO = new BlockchainAnchorDAO();
@@ -46,6 +48,7 @@ public class InboundController extends HttpServlet {
                 case Constants.ACTION_CREATE:
                     req.setAttribute("supplierList", supplierDAO.findAll());
                     req.setAttribute("batchList", batchDAO.findAll());
+                    req.setAttribute("locationList", locationDAO.findAll());
                     req.getRequestDispatcher(Constants.PAGE_INBOUND_FORM).forward(req, resp);
                     break;
                 default:
@@ -73,7 +76,8 @@ public class InboundController extends HttpServlet {
                     approveOrder(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/InboundController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_INBOUND, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -93,6 +97,7 @@ public class InboundController extends HttpServlet {
         int id = Integer.parseInt(req.getParameter("orderId"));
         req.setAttribute(Constants.ATTR_ITEM, inboundDAO.findById(id));
         req.setAttribute("viewMode", "detail"); // read-only indicator for JSP
+        req.setAttribute("locationList", locationDAO.findAll());
         req.getRequestDispatcher(Constants.PAGE_INBOUND_FORM).forward(req, resp);
     }
 
@@ -136,7 +141,8 @@ public class InboundController extends HttpServlet {
             }
         }
 
-        resp.sendRedirect(req.getContextPath() + "/InboundController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_INBOUND, Constants.ACTION_LIST));
     }
 
     /**
@@ -148,21 +154,25 @@ public class InboundController extends HttpServlet {
             throws Exception, IOException {
         UserDTO loginUser = (UserDTO) req.getSession().getAttribute(Constants.SESSION_USER);
         int orderId = Integer.parseInt(req.getParameter("orderId"));
+        String locationIdStr = req.getParameter("locationId");
+        int locationId = (locationIdStr != null && !locationIdStr.isEmpty())
+                ? Integer.parseInt(locationIdStr)
+                : 1;
 
         InboundOrderDTO order = inboundDAO.findById(orderId);
         if (order == null || !Constants.STATUS_PENDING.equals(order.getStatus())) {
-            resp.sendRedirect(req.getContextPath() + "/InboundController?action=List");
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_INBOUND, Constants.ACTION_LIST));
             return;
         }
 
-        int defaultLocationId = 1; // WH-MAIN
         java.sql.Connection txConn = null;
         try {
             txConn = com.pharmaledger.utils.DBUtils.getTransactionConnection();
 
             for (InboundLineDTO line : order.getLines()) {
                 // 1. Cộng tồn kho
-                inventoryDAO.upsertBalance(line.getBatchId(), defaultLocationId, line.getQuantity(), txConn);
+                inventoryDAO.upsertBalance(line.getBatchId(), locationId, line.getQuantity(), txConn);
                 // 2. Cộng currentQty trên Batch
                 BatchDTO batch = batchDAO.findById(line.getBatchId(), txConn);
                 if (batch != null)
@@ -171,7 +181,7 @@ public class InboundController extends HttpServlet {
                 StockLedgerDTO ledger = new StockLedgerDTO();
                 ledger.setDrugId(batch != null ? batch.getDrugId() : 0);
                 ledger.setBatchId(line.getBatchId());
-                ledger.setLocationId(defaultLocationId);
+                ledger.setLocationId(locationId);
                 ledger.setTransactionType(Constants.TXN_INBOUND);
                 ledger.setQuantity(line.getQuantity());
                 ledger.setReferenceType("InboundOrder");
@@ -202,6 +212,7 @@ public class InboundController extends HttpServlet {
             com.pharmaledger.utils.DBUtils.closeConnection(txConn);
         }
 
-        resp.sendRedirect(req.getContextPath() + "/InboundController?action=Detail&orderId=" + orderId);
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_INBOUND, Constants.ACTION_DETAIL, "orderId=" + orderId));
     }
 }

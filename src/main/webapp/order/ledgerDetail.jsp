@@ -7,7 +7,7 @@
             <c:set var="sl" value="${ITEM_DATA}" />
             <div class="page-header">
                 <h2><span class="icon">📋</span> Giao dịch #${sl.ledgerId}</h2>
-                <a href="${pageContext.request.contextPath}/LedgerController?action=List" class="btn btn-secondary">← Sổ
+                <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=List" class="btn btn-secondary">← Sổ
                     cái</a>
             </div>
             <div class="two-col">
@@ -77,9 +77,9 @@
                 <div class="card">
                     <div class="card-header"><span class="card-title">🔗 Truy xuất</span></div>
                     <div class="d-flex flex-wrap" style="gap:8px;flex-wrap:wrap;">
-                        <a href="${pageContext.request.contextPath}/DrugController?action=Detail&drugId=${sl.drugId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=Detail&drugId=${sl.drugId}"
                             class="btn btn-secondary">💊 Xem thuốc</a>
-                        <a href="${pageContext.request.contextPath}/LedgerController?action=Search&drugId=${sl.drugId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=Search&drugId=${sl.drugId}"
                             class="btn btn-secondary">📋 GD cùng thuốc</a>
                     </div>
                 </div>

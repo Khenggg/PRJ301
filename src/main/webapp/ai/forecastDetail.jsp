@@ -8,9 +8,9 @@
             <div class="page-header">
                 <h2><span class="icon">📈</span> Dự báo: ${fs.drugName}</h2>
                 <div class="d-flex">
-                    <a href="${pageContext.request.contextPath}/ForecastController?action=Dashboard"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=Dashboard"
                         class="btn btn-secondary">← Dashboard</a>
-                    <a href="${pageContext.request.contextPath}/ForecastController?action=ReorderSuggest"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=ReorderSuggest"
                         class="btn btn-primary">🔄 Gợi ý nhập</a>
                 </div>
             </div>

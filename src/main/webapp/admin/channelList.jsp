@@ -6,7 +6,7 @@
 <div class="page-content">
     <div class="page-header">
         <h2><span class="icon">📬</span> Kênh thông báo (Email, Telegram, SMS)</h2>
-        <a href="${pageContext.request.contextPath}/NotificationChannelController?action=Create" class="btn btn-primary">➕ Thêm kênh</a>
+        <a href="${pageContext.request.contextPath}/MainController?controller=NotificationChannelController&action=Create" class="btn btn-primary">➕ Thêm kênh</a>
     </div>
     <c:if test="${not empty param.SUCCESS_MESSAGE}">
         <div class="alert-box success">✅ ${param.SUCCESS_MESSAGE}</div>
@@ -35,8 +35,9 @@
                                     <td class="font-mono">${c.channelAddress}</td>
                                     <td>${c.active ? 'Bật' : 'Tắt'}</td>
                                     <td>
-                                        <a href="${pageContext.request.contextPath}/NotificationChannelController?action=Update&channelId=${c.channelId}" class="btn btn-secondary btn-sm">Sửa</a>
-                                        <form action="${pageContext.request.contextPath}/NotificationChannelController" method="post" style="display:inline;" onsubmit="return confirm('Xóa kênh này?');">
+                                        <a href="${pageContext.request.contextPath}/MainController?controller=NotificationChannelController&action=Update&channelId=${c.channelId}" class="btn btn-secondary btn-sm">Sửa</a>
+                                        <form action="${pageContext.request.contextPath}/MainController" method="post" style="display:inline;" onsubmit="return confirm('Xóa kênh này?');">
+                                            <input type="hidden" name="controller" value="NotificationChannelController">
                                             <input type="hidden" name="action" value="Delete">
                                             <input type="hidden" name="channelId" value="${c.channelId}">
                                             <button type="submit" class="btn btn-danger btn-sm">Xóa</button>

@@ -7,7 +7,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">🔄</span> Gợi ý nhập hàng (AI Reorder)</h2>
-                <a href="${pageContext.request.contextPath}/InboundController?action=Create" class="btn btn-primary">📥
+                <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create" class="btn btn-primary">📥
                     Tạo phiếu nhập</a>
             </div>
 
@@ -79,9 +79,9 @@
                                                 </c:choose>
                                             </td>
                                             <td>
-                                                <a href="${pageContext.request.contextPath}/ForecastController?action=ReorderExplain&drugId=${r.drugId}"
+                                                <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=ReorderExplain&drugId=${r.drugId}"
                                                     class="btn btn-secondary btn-sm">🤖 Giải thích</a>
-                                                <a href="${pageContext.request.contextPath}/InboundController?action=Create"
+                                                <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create"
                                                     class="btn btn-primary btn-sm">📥 Đặt nhập</a>
                                             </td>
                                         </tr>

@@ -18,7 +18,7 @@ import java.io.IOException;
 /**
  * Controller quản lý phiếu xuất kho
  */
-@WebServlet(name = "OutboundController", urlPatterns = { "/OutboundController", "/controller/OutboundController" })
+@WebServlet(name = "OutboundController", urlPatterns = { "/controller/OutboundController" })
 public class OutboundController extends HttpServlet {
 
     private final OutboundDAO outboundDAO = new OutboundDAO();
@@ -72,7 +72,8 @@ public class OutboundController extends HttpServlet {
                     approveOrder(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -123,7 +124,8 @@ public class OutboundController extends HttpServlet {
             }
         }
 
-        resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_LIST));
     }
 
     /**
@@ -137,7 +139,8 @@ public class OutboundController extends HttpServlet {
 
         OutboundOrderDTO order = outboundDAO.findById(orderId);
         if (order == null || !Constants.STATUS_PENDING.equals(order.getStatus())) {
-            resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_LIST));
             return;
         }
 
@@ -187,6 +190,7 @@ public class OutboundController extends HttpServlet {
             com.pharmaledger.utils.DBUtils.closeConnection(txConn);
         }
 
-        resp.sendRedirect(req.getContextPath() + "/OutboundController?action=Detail&orderId=" + orderId);
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_DETAIL, "orderId=" + orderId));
     }
 }

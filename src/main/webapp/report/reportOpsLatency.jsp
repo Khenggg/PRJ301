@@ -8,15 +8,15 @@
                 <h2><span class="icon">⏱️</span> Báo cáo: Độ trễ vận hành (Ops Latency)</h2>
             </div>
             <div class="filter-tabs">
-                <a href="${pageContext.request.contextPath}/ReportController?action=Stockout" class="filter-tab">📦
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=Stockout" class="filter-tab">📦
                     Stockout</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=ExpiryWaste" class="filter-tab">💊
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=ExpiryWaste" class="filter-tab">💊
                     Thất thoát HH</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=ForecastQuality"
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=ForecastQuality"
                     class="filter-tab">🤖 Chất lượng dự báo</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=AlertQuality" class="filter-tab">🚨
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=AlertQuality" class="filter-tab">🚨
                     Chất lượng cảnh báo</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=OpsLatency"
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=OpsLatency"
                     class="filter-tab active">⏱️ Độ trễ vận hành</a>
             </div>
             <div class="stat-grid">

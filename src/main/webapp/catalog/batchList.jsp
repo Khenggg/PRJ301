@@ -6,9 +6,12 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">📦</span> Quản lý lô thuốc</h2>
-                <a href="${pageContext.request.contextPath}/BatchController?action=Create" class="btn btn-primary">➕
+                <a href="${pageContext.request.contextPath}/MainController?controller=BatchController&action=Create" class="btn btn-primary">➕
                     Thêm lô</a>
             </div>
+            <c:if test="${not empty param.SUCCESS_MESSAGE}">
+                <div class="alert-box success" style="margin-bottom:16px;">✅ ${param.SUCCESS_MESSAGE}</div>
+            </c:if>
             <div class="card">
                 <div class="table-wrapper">
                     <table>
@@ -39,8 +42,21 @@
                                             <td class="text-center">${b.initialQuantity}</td>
                                             <td class="text-center"><strong>${b.currentQuantity}</strong></td>
                                             <td class="text-right">${b.unitPrice}</td>
-                                            <td><a href="${pageContext.request.contextPath}/BatchController?action=Update&batchId=${b.batchId}"
-                                                    class="btn btn-secondary btn-sm">✏️</a></td>
+                                            <td>
+                                                <div class="d-flex">
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=BatchController&action=Update&batchId=${b.batchId}"
+                                                        class="btn btn-secondary btn-sm">✏️</a>
+                                                    <c:if test="${b.currentQuantity == 0}">
+                                                        <form action="${pageContext.request.contextPath}/MainController" method="post" style="display:inline"
+                                                            onsubmit="return confirm('Xóa vĩnh viễn lô này? (chỉ được phép khi không có tồn và không có giao dịch)')">
+                                                            <input type="hidden" name="controller" value="BatchController">
+                                                            <input type="hidden" name="action" value="Delete">
+                                                            <input type="hidden" name="batchId" value="${b.batchId}">
+                                                            <button class="btn btn-danger btn-sm">🗑</button>
+                                                        </form>
+                                                    </c:if>
+                                                </div>
+                                            </td>
                                         </tr>
                                     </c:forEach>
                                 </c:when>

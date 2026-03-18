@@ -7,6 +7,8 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 /**
  * Data Access Object for StockLedger table (audit trail)
@@ -215,5 +217,62 @@ public class LedgerDAO {
         if (keys != null && keys.next())
             return keys.getInt(1);
         return -1;
+    }
+
+    /**
+     * Simple anomaly detection for consumption spikes.
+     * Returns rows: drugId, recentQty, baselineAvg, baselineStd, zScore.
+     */
+    public List<Map<String, Object>> findAnomalousConsumption(int recentDays, int baselineDays, double zThreshold)
+            throws ClassNotFoundException, SQLException {
+        List<Map<String, Object>> result = new ArrayList<>();
+        String sql =
+                "WITH base AS ( " +
+                "  SELECT drugId, CAST(transactionDate AS DATE) AS TxDay, SUM(ABS(quantity)) AS DayQty " +
+                "  FROM StockLedger " +
+                "  WHERE transactionType='OUTBOUND' " +
+                "    AND transactionDate >= DATEADD(DAY, -?, GETDATE()) " +
+                "  GROUP BY drugId, CAST(transactionDate AS DATE) " +
+                "), recent AS ( " +
+                "  SELECT drugId, SUM(DayQty) AS RecentQty " +
+                "  FROM base WHERE TxDay >= CAST(DATEADD(DAY, -?, GETDATE()) AS DATE) GROUP BY drugId " +
+                "), stats AS ( " +
+                "  SELECT drugId, AVG(CAST(DayQty AS FLOAT)) AS BaselineAvg, " +
+                "         STDEV(CAST(DayQty AS FLOAT)) AS BaselineStd " +
+                "  FROM base WHERE TxDay < CAST(DATEADD(DAY, -?, GETDATE()) AS DATE) GROUP BY drugId " +
+                ") " +
+                "SELECT r.drugId, r.RecentQty, s.BaselineAvg, s.BaselineStd, " +
+                "       CASE WHEN s.BaselineStd IS NULL OR s.BaselineStd = 0 THEN NULL " +
+                "            ELSE (r.RecentQty - (s.BaselineAvg * ?)) / s.BaselineStd END AS ZScore " +
+                "FROM recent r JOIN stats s ON r.drugId = s.drugId " +
+                "WHERE s.BaselineAvg IS NOT NULL " +
+                "  AND (s.BaselineStd IS NOT NULL AND s.BaselineStd > 0) " +
+                "  AND ((r.RecentQty - (s.BaselineAvg * ?)) / s.BaselineStd) >= ? " +
+                "ORDER BY ZScore DESC";
+
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, Math.max(baselineDays, recentDays) + 1);
+            ps.setInt(2, recentDays);
+            ps.setInt(3, recentDays);
+            ps.setInt(4, recentDays);
+            ps.setInt(5, recentDays);
+            ps.setDouble(6, zThreshold);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("drugId", rs.getInt("drugId"));
+                row.put("recentQty", rs.getInt("RecentQty"));
+                row.put("baselineAvg", rs.getDouble("BaselineAvg"));
+                row.put("baselineStd", rs.getDouble("BaselineStd"));
+                row.put("zScore", rs.getDouble("ZScore"));
+                result.add(row);
+            }
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return result;
     }
 }

@@ -9,7 +9,8 @@
             </div>
 
             <!-- Filter -->
-            <form action="${pageContext.request.contextPath}/LedgerController" method="get" class="search-bar" style="flex-wrap:wrap;gap:12px;">
+            <form action="${pageContext.request.contextPath}/MainController" method="get" class="search-bar" style="flex-wrap:wrap;gap:12px;">
+                <input type="hidden" name="controller" value="LedgerController">
                 <input type="hidden" name="action" value="Search">
                 <select name="drugId" class="form-control" style="width:200px;">
                     <option value="">-- Thuốc --</option>
@@ -34,7 +35,7 @@
                 <input type="date" name="fromDate" class="form-control" style="width:150px;" value="${searchFromDate}">
                 <input type="date" name="toDate" class="form-control" style="width:150px;" value="${searchToDate}">
                 <button type="submit" class="btn btn-primary">Lọc</button>
-                <a href="${pageContext.request.contextPath}/LedgerController?action=List" class="btn btn-secondary">Đặt lại</a>
+                <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=List" class="btn btn-secondary">Đặt lại</a>
             </form>
 
             <div class="card">
@@ -81,7 +82,7 @@
                                                 <strong>${sl.quantity > 0 ? '+' : ''}${sl.quantity}</strong></td>
                                             <td>${sl.userName}</td>
                                             <td>${sl.reason}</td>
-                                            <td><a href="${pageContext.request.contextPath}/LedgerController?action=Detail&ledgerId=${sl.ledgerId}"
+                                            <td><a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=Detail&ledgerId=${sl.ledgerId}"
                                                     class="btn btn-secondary btn-sm">👁</a></td>
                                         </tr>
                                     </c:forEach>

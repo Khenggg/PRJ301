@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Controller quản lý kênh thông báo (Email, Telegram, SMS)
  */
-@WebServlet(name = "NotificationChannelController", urlPatterns = { "/NotificationChannelController", "/controller/NotificationChannelController" })
+@WebServlet(name = "NotificationChannelController", urlPatterns = { "/controller/NotificationChannelController" })
 public class NotificationChannelController extends HttpServlet {
 
     private final NotificationChannelDAO channelDAO = new NotificationChannelDAO();
@@ -95,7 +95,9 @@ public class NotificationChannelController extends HttpServlet {
         n.setChannelType(req.getParameter("channelType"));
         n.setChannelAddress(req.getParameter("channelAddress"));
         channelDAO.insert(n);
-        resp.sendRedirect(req.getContextPath() + "/NotificationChannelController?action=List&" + Constants.ATTR_SUCCESS + "=Created");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_NOTIFICATION_CHANNEL, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=Created"));
     }
 
     private void updateChannel(HttpServletRequest req, HttpServletResponse resp) throws Exception, IOException {
@@ -106,12 +108,16 @@ public class NotificationChannelController extends HttpServlet {
         n.setChannelAddress(req.getParameter("channelAddress"));
         n.setActive("1".equals(req.getParameter("isActive")));
         channelDAO.update(n);
-        resp.sendRedirect(req.getContextPath() + "/NotificationChannelController?action=List&" + Constants.ATTR_SUCCESS + "=Updated");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_NOTIFICATION_CHANNEL, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=Updated"));
     }
 
     private void deleteChannel(HttpServletRequest req, HttpServletResponse resp) throws Exception, IOException {
         int id = Integer.parseInt(req.getParameter("channelId"));
         channelDAO.delete(id);
-        resp.sendRedirect(req.getContextPath() + "/NotificationChannelController?action=List&" + Constants.ATTR_SUCCESS + "=Deleted");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_NOTIFICATION_CHANNEL, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=Deleted"));
     }
 }

@@ -273,4 +273,34 @@ public class InventoryDAO {
             return ins.executeUpdate() > 0;
         }
     }
+
+    /**
+     * Transfer stock from one InventoryBalance row to another location (same batch).
+     * Uses a single transaction connection.
+     */
+    public boolean transfer(int sourceBalanceId, int targetLocationId, int quantity, Connection conn)
+            throws SQLException {
+        // Lock source row
+        String selectSql = "SELECT batchId, locationId, quantity FROM InventoryBalances WITH (UPDLOCK, ROWLOCK) WHERE balanceId = ?";
+        PreparedStatement sel = conn.prepareStatement(selectSql);
+        sel.setInt(1, sourceBalanceId);
+        ResultSet rs = sel.executeQuery();
+        if (!rs.next()) return false;
+
+        int batchId = rs.getInt("batchId");
+        int sourceLocationId = rs.getInt("locationId");
+        int currentQty = rs.getInt("quantity");
+        if (quantity <= 0 || currentQty < quantity) return false;
+        if (sourceLocationId == targetLocationId) return false;
+
+        // Deduct from source
+        String updSrc = "UPDATE InventoryBalances SET quantity = quantity - ?, updatedAt=GETDATE() WHERE balanceId = ?";
+        PreparedStatement ps1 = conn.prepareStatement(updSrc);
+        ps1.setInt(1, quantity);
+        ps1.setInt(2, sourceBalanceId);
+        if (ps1.executeUpdate() <= 0) return false;
+
+        // Add to target (upsert on batch+location)
+        return upsertBalance(batchId, targetLocationId, quantity, conn);
+    }
 }

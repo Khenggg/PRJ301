@@ -5,129 +5,16 @@
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee
                              http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
 
-    <!-- ===== Servlets ===== -->
-    <servlet>
-        <servlet-name>AuthController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.AuthController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>UserController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.UserController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>DrugController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.DrugController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>SupplierController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.SupplierController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>BatchController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.BatchController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>LocationController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.LocationController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>InventoryController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.InventoryController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>InboundController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.InboundController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>OutboundController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.OutboundController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>LedgerController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.LedgerController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>AlertController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.AlertController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>CaseController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.CaseController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>ForecastController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.ForecastController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>ReportController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.ReportController</servlet-class>
-    </servlet>
-    <servlet>
-        <servlet-name>NotificationChannelController</servlet-name>
-        <servlet-class>com.pharmaledger.controllers.NotificationChannelController</servlet-class>
-    </servlet>
-
-    <!-- ===== Servlet Mappings ===== -->
-    <servlet-mapping>
-        <servlet-name>AuthController</servlet-name>
-        <url-pattern>/AuthController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>UserController</servlet-name>
-        <url-pattern>/UserController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>DrugController</servlet-name>
-        <url-pattern>/DrugController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>SupplierController</servlet-name>
-        <url-pattern>/SupplierController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>BatchController</servlet-name>
-        <url-pattern>/BatchController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>LocationController</servlet-name>
-        <url-pattern>/LocationController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>InventoryController</servlet-name>
-        <url-pattern>/InventoryController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>InboundController</servlet-name>
-        <url-pattern>/InboundController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>OutboundController</servlet-name>
-        <url-pattern>/OutboundController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>LedgerController</servlet-name>
-        <url-pattern>/LedgerController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>AlertController</servlet-name>
-        <url-pattern>/AlertController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>CaseController</servlet-name>
-        <url-pattern>/CaseController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>ForecastController</servlet-name>
-        <url-pattern>/ForecastController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>ReportController</servlet-name>
-        <url-pattern>/ReportController</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>NotificationChannelController</servlet-name>
-        <url-pattern>/NotificationChannelController</url-pattern>
-    </servlet-mapping>
+    <!-- ===== Filters ===== -->
+    <filter>
+        <filter-name>RoleFilter</filter-name>
+        <filter-class>com.pharmaledger.filters.RoleFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>RoleFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
 
     <!-- ===== Welcome file ===== -->
     <welcome-file-list>
@@ -137,7 +24,7 @@
     <!-- ===== Error pages ===== -->
     <error-page>
         <error-code>404</error-code>
-        <location>/auth/login.jsp</location>
+        <location>/error/404.jsp</location>
     </error-page>
 
     <!-- ===== Session config ===== -->

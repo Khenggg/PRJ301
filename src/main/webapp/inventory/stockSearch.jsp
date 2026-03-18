@@ -8,7 +8,8 @@
             <div class="page-header">
                 <h2><span class="icon">🔍</span> Tra cứu tồn kho</h2>
             </div>
-            <form action="${pageContext.request.contextPath}/InventoryController" method="get" class="search-bar" style="flex-wrap:wrap;gap:12px;align-items:center;">
+            <form action="${pageContext.request.contextPath}/MainController" method="get" class="search-bar" style="flex-wrap:wrap;gap:12px;align-items:center;">
+                <input type="hidden" name="controller" value="InventoryController">
                 <input type="hidden" name="action" value="Search">
                 <div class="search-input-wrap" style="min-width:200px;">
                     <span class="search-icon">🔍</span>
@@ -25,7 +26,7 @@
                     <input type="checkbox" name="belowMinStock" value="1" ${belowMinStock ? 'checked' : ''}> Dưới min
                 </label>
                 <button type="submit" class="btn btn-primary">Tìm kiếm</button>
-                <a href="${pageContext.request.contextPath}/InventoryController?action=Dashboard" class="btn btn-secondary">← Dashboard</a>
+                <a href="${pageContext.request.contextPath}/MainController?controller=InventoryController&action=Dashboard" class="btn btn-secondary">← Dashboard</a>
             </form>
             <p class="text-muted mt-8">${totalCount} lô tìm thấy
                 <c:if test="${totalPages > 1}"> — Trang ${page}/${totalPages}</c:if>
@@ -56,9 +57,9 @@
                                             <td class="text-center"><strong>${ib.quantity}</strong></td>
                                             <td style="color:var(--warning);">${ib.expiryDate}</td>
                                             <td>
-                                                <a href="${pageContext.request.contextPath}/BatchController?action=Update&batchId=${ib.batchId}" class="btn-link">Chi tiết lô</a>
+                                                <a href="${pageContext.request.contextPath}/MainController?controller=BatchController&action=Update&batchId=${ib.batchId}" class="btn-link">Chi tiết lô</a>
                                                 <c:if test="${ib.drugId != null}">
-                                                    | <a href="${pageContext.request.contextPath}/LedgerController?action=Search&drugId=${ib.drugId}" class="btn-link">Sổ cái</a>
+                                                    | <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=Search&drugId=${ib.drugId}" class="btn-link">Sổ cái</a>
                                                 </c:if>
                                             </td>
                                         </tr>
@@ -82,11 +83,11 @@
             <c:if test="${totalPages > 1}">
                 <div class="pagination" style="margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <c:if test="${page > 1}">
-                        <a href="?action=Search&keyword=${keyword}&locationId=${locationId}&maxDaysToExpiry=${maxDaysToExpiry}&belowMinStock=${belowMinStock ? 1 : ''}&page=${page - 1}" class="btn btn-secondary">← Trước</a>
+                        <a href="${pageContext.request.contextPath}/MainController?controller=InventoryController&action=Search&keyword=${keyword}&locationId=${locationId}&maxDaysToExpiry=${maxDaysToExpiry}&belowMinStock=${belowMinStock ? 1 : ''}&page=${page - 1}" class="btn btn-secondary">← Trước</a>
                     </c:if>
                     <span>Trang ${page} / ${totalPages}</span>
                     <c:if test="${page < totalPages}">
-                        <a href="?action=Search&keyword=${keyword}&locationId=${locationId}&maxDaysToExpiry=${maxDaysToExpiry}&belowMinStock=${belowMinStock ? 1 : ''}&page=${page + 1}" class="btn btn-secondary">Sau →</a>
+                        <a href="${pageContext.request.contextPath}/MainController?controller=InventoryController&action=Search&keyword=${keyword}&locationId=${locationId}&maxDaysToExpiry=${maxDaysToExpiry}&belowMinStock=${belowMinStock ? 1 : ''}&page=${page + 1}" class="btn btn-secondary">Sau →</a>
                     </c:if>
                 </div>
             </c:if>

@@ -43,74 +43,77 @@ public class Constants {
     public static final String CONTROLLER_REPORT = "ReportController";
     public static final String CONTROLLER_USER = "UserController";
     public static final String CONTROLLER_NOTIFICATION_CHANNEL = "NotificationChannelController";
+    public static final String CONTROLLER_ROLE = "RoleController";
+    public static final String CONTROLLER_AUDIT_LOG = "AuditLogController";
 
-    // ==================== PAGE PATHS ====================
+    // ==================== PAGE PATHS (absolute from context root) ====================
     // Auth pages
-    public static final String PAGE_LOGIN = "auth/login.jsp";
-    public static final String PAGE_USER_LIST = "admin/userList.jsp";
-    public static final String PAGE_ROLE_LIST = "admin/roleList.jsp";
-    public static final String PAGE_AUDIT_LOG = "admin/auditLog.jsp";
-    public static final String PAGE_CHANNEL_LIST = "admin/channelList.jsp";
-    public static final String PAGE_CHANNEL_FORM = "admin/channelForm.jsp";
+    public static final String PAGE_LOGIN = "/auth/login.jsp";
+    public static final String PAGE_USER_LIST = "/admin/userList.jsp";
+    public static final String PAGE_ROLE_LIST = "/admin/roleList.jsp";
+    public static final String PAGE_AUDIT_LOG = "/admin/auditLog.jsp";
+    public static final String PAGE_CHANNEL_LIST = "/admin/channelList.jsp";
+    public static final String PAGE_CHANNEL_FORM = "/admin/channelForm.jsp";
 
     // Drug pages
-    public static final String PAGE_DRUG_LIST = "catalog/drugList.jsp";
-    public static final String PAGE_DRUG_FORM = "catalog/drugForm.jsp";
-    public static final String PAGE_DRUG_DETAIL = "catalog/drugDetail.jsp";
+    public static final String PAGE_DRUG_LIST = "/catalog/drugList.jsp";
+    public static final String PAGE_DRUG_FORM = "/catalog/drugForm.jsp";
+    public static final String PAGE_DRUG_DETAIL = "/catalog/drugDetail.jsp";
 
     // Supplier pages
-    public static final String PAGE_SUPPLIER_LIST = "catalog/supplierList.jsp";
-    public static final String PAGE_SUPPLIER_FORM = "catalog/supplierForm.jsp";
+    public static final String PAGE_SUPPLIER_LIST = "/catalog/supplierList.jsp";
+    public static final String PAGE_SUPPLIER_FORM = "/catalog/supplierForm.jsp";
 
     // Batch pages
-    public static final String PAGE_BATCH_LIST = "catalog/batchList.jsp";
-    public static final String PAGE_BATCH_FORM = "catalog/batchForm.jsp";
+    public static final String PAGE_BATCH_LIST = "/catalog/batchList.jsp";
+    public static final String PAGE_BATCH_FORM = "/catalog/batchForm.jsp";
 
     // Location pages
-    public static final String PAGE_LOCATION_LIST = "catalog/locationList.jsp";
-    public static final String PAGE_LOCATION_FORM = "catalog/locationForm.jsp";
+    public static final String PAGE_LOCATION_LIST = "/catalog/locationList.jsp";
+    public static final String PAGE_LOCATION_FORM = "/catalog/locationForm.jsp";
 
     // Inventory pages
-    public static final String PAGE_INVENTORY_DASHBOARD = "inventory/inventoryDashboard.jsp";
-    public static final String PAGE_STOCK_SEARCH = "inventory/stockSearch.jsp";
-    public static final String PAGE_NEAR_EXPIRY_SEARCH = "inventory/nearExpirySearch.jsp";
-    public static final String PAGE_LOW_STOCK_SEARCH = "inventory/lowStockSearch.jsp";
+    public static final String PAGE_INVENTORY_DASHBOARD = "/inventory/inventoryDashboard.jsp";
+    public static final String PAGE_STOCK_SEARCH = "/inventory/stockSearch.jsp";
+    public static final String PAGE_NEAR_EXPIRY_SEARCH = "/inventory/nearExpirySearch.jsp";
+    public static final String PAGE_LOW_STOCK_SEARCH = "/inventory/lowStockSearch.jsp";
+    public static final String PAGE_TRANSFER_FORM = "/inventory/transferForm.jsp";
 
     // Inbound/Outbound pages
-    public static final String PAGE_INBOUND_LIST = "order/inboundList.jsp";
-    public static final String PAGE_INBOUND_FORM = "order/inboundForm.jsp";
-    public static final String PAGE_OUTBOUND_LIST = "order/outboundList.jsp";
-    public static final String PAGE_OUTBOUND_FORM = "order/outboundForm.jsp";
+    public static final String PAGE_INBOUND_LIST = "/order/inboundList.jsp";
+    public static final String PAGE_INBOUND_FORM = "/order/inboundForm.jsp";
+    public static final String PAGE_OUTBOUND_LIST = "/order/outboundList.jsp";
+    public static final String PAGE_OUTBOUND_FORM = "/order/outboundForm.jsp";
 
     // Ledger pages
-    public static final String PAGE_LEDGER_LIST = "order/ledgerList.jsp";
-    public static final String PAGE_LEDGER_DETAIL = "order/ledgerDetail.jsp";
+    public static final String PAGE_LEDGER_LIST = "/order/ledgerList.jsp";
+    public static final String PAGE_LEDGER_DETAIL = "/order/ledgerDetail.jsp";
 
     // Alert pages
-    public static final String PAGE_RULE_LIST = "alert/ruleList.jsp";
-    public static final String PAGE_RULE_FORM = "alert/ruleForm.jsp";
-    public static final String PAGE_ALERTS_LIST = "alert/alertsList.jsp";
-    public static final String PAGE_ALERT_DETAIL = "alert/alertDetail.jsp";
-    public static final String PAGE_ALERT_EXPLAIN = "alert/alertExplain.jsp";
+    public static final String PAGE_RULE_LIST = "/alert/ruleList.jsp";
+    public static final String PAGE_RULE_FORM = "/alert/ruleForm.jsp";
+    public static final String PAGE_ALERTS_LIST = "/alert/alertsList.jsp";
+    public static final String PAGE_ALERT_DETAIL = "/alert/alertDetail.jsp";
+    public static final String PAGE_ALERT_EXPLAIN = "/alert/alertExplain.jsp";
 
     // Case pages
-    public static final String PAGE_CASE_LIST = "alert/caseList.jsp";
-    public static final String PAGE_CASE_DETAIL = "alert/caseDetail.jsp";
-    public static final String PAGE_CASE_ASSIGN = "alert/caseAssign.jsp";
-    public static final String PAGE_CASE_CLOSE = "alert/caseClose.jsp";
+    public static final String PAGE_CASE_LIST = "/alert/caseList.jsp";
+    public static final String PAGE_CASE_DETAIL = "/alert/caseDetail.jsp";
+    public static final String PAGE_CASE_ASSIGN = "/alert/caseAssign.jsp";
+    public static final String PAGE_CASE_CLOSE = "/alert/caseClose.jsp";
 
     // Forecast pages
-    public static final String PAGE_FORECAST_DASHBOARD = "ai/forecastDashboard.jsp";
-    public static final String PAGE_FORECAST_DETAIL = "ai/forecastDetail.jsp";
-    public static final String PAGE_REORDER_SUGGEST = "ai/reorderSuggest.jsp";
-    public static final String PAGE_REORDER_EXPLAIN = "ai/reorderExplain.jsp";
+    public static final String PAGE_FORECAST_DASHBOARD = "/ai/forecastDashboard.jsp";
+    public static final String PAGE_FORECAST_DETAIL = "/ai/forecastDetail.jsp";
+    public static final String PAGE_REORDER_SUGGEST = "/ai/reorderSuggest.jsp";
+    public static final String PAGE_REORDER_EXPLAIN = "/ai/reorderExplain.jsp";
 
     // Report pages
-    public static final String PAGE_REPORT_STOCKOUT = "report/reportStockout.jsp";
-    public static final String PAGE_REPORT_EXPIRY_WASTE = "report/reportExpiryWaste.jsp";
-    public static final String PAGE_REPORT_FORECAST_QUALITY = "report/reportForecastQuality.jsp";
-    public static final String PAGE_REPORT_ALERT_QUALITY = "report/reportAlertQuality.jsp";
-    public static final String PAGE_REPORT_OPS_LATENCY = "report/reportOpsLatency.jsp";
+    public static final String PAGE_REPORT_STOCKOUT = "/report/reportStockout.jsp";
+    public static final String PAGE_REPORT_EXPIRY_WASTE = "/report/reportExpiryWaste.jsp";
+    public static final String PAGE_REPORT_FORECAST_QUALITY = "/report/reportForecastQuality.jsp";
+    public static final String PAGE_REPORT_ALERT_QUALITY = "/report/reportAlertQuality.jsp";
+    public static final String PAGE_REPORT_OPS_LATENCY = "/report/reportOpsLatency.jsp";
 
     // ==================== ORDER STATUS ====================
     public static final String STATUS_PENDING = "PENDING";

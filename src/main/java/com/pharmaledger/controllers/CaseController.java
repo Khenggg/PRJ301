@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Controller quản lý Case Tickets
  */
-@WebServlet(name = "CaseController", urlPatterns = { "/CaseController", "/controller/CaseController" })
+@WebServlet(name = "CaseController", urlPatterns = { "/controller/CaseController" })
 public class CaseController extends HttpServlet {
 
     private final CaseDAO caseDAO = new CaseDAO();
@@ -61,6 +61,9 @@ public class CaseController extends HttpServlet {
             action = "";
         try {
             switch (action) {
+                case Constants.ACTION_CREATE:
+                    createCase(req, resp);
+                    break;
                 case Constants.ACTION_ASSIGN:
                     assignCase(req, resp);
                     break;
@@ -68,13 +71,49 @@ public class CaseController extends HttpServlet {
                     closeCase(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/CaseController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_CASE, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
             req.setAttribute(Constants.ATTR_ERROR, "Lỗi: " + e.getMessage());
             req.getRequestDispatcher(Constants.PAGE_CASE_LIST).forward(req, resp);
         }
+    }
+
+    private void createCase(HttpServletRequest req, HttpServletResponse resp)
+            throws Exception, IOException {
+        String eventIdStr = req.getParameter("eventId");
+        if (eventIdStr == null || eventIdStr.trim().isEmpty()) {
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_ALERT, "AlertList"));
+            return;
+        }
+
+        int eventId = Integer.parseInt(eventIdStr.trim());
+        // Prevent duplicates
+        CaseTicketDTO existing = caseDAO.findByEventId(eventId);
+        if (existing != null) {
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_CASE, Constants.ACTION_DETAIL,
+                            "caseId=" + existing.getCaseId()));
+            return;
+        }
+
+        CaseTicketDTO c = new CaseTicketDTO();
+        c.setEventId(eventId);
+        c.setCaseCode("CASE-" + eventId);
+        c.setPriority("MEDIUM");
+        int caseId = caseDAO.insert(c);
+        if (caseId > 0) {
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_CASE, Constants.ACTION_DETAIL, "caseId=" + caseId));
+            return;
+        }
+
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_CASE, Constants.ACTION_LIST,
+                        Constants.ATTR_ERROR + "=Could+not+create+case"));
     }
 
     private void showList(HttpServletRequest req, HttpServletResponse resp)
@@ -114,7 +153,8 @@ public class CaseController extends HttpServlet {
         int caseId = Integer.parseInt(req.getParameter("caseId"));
         int assigneeId = Integer.parseInt(req.getParameter("assigneeId"));
         caseDAO.assign(caseId, assigneeId);
-        resp.sendRedirect(req.getContextPath() + "/CaseController?action=Detail&caseId=" + caseId);
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_CASE, Constants.ACTION_DETAIL, "caseId=" + caseId));
     }
 
     private void closeCase(HttpServletRequest req, HttpServletResponse resp)
@@ -129,6 +169,7 @@ public class CaseController extends HttpServlet {
         if (ticket != null) {
             alertDAO.resolve(ticket.getEventId());
         }
-        resp.sendRedirect(req.getContextPath() + "/CaseController?action=Detail&caseId=" + caseId);
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_CASE, Constants.ACTION_DETAIL, "caseId=" + caseId));
     }
 }

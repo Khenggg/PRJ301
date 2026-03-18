@@ -12,7 +12,7 @@ import java.io.IOException;
 /**
  * Controller xác thực: đăng nhập / đăng xuất
  */
-@WebServlet(name = "AuthController")
+@WebServlet(name = "AuthController", urlPatterns = { "/controller/AuthController" })
 public class AuthController extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAO();
@@ -41,7 +41,8 @@ public class AuthController extends HttpServlet {
         if (Constants.ACTION_LOGIN.equals(action)) {
             handleLogin(req, resp);
         } else {
-            resp.sendRedirect(req.getContextPath() + "/AuthController");
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_LOGIN, null));
         }
     }
 
@@ -58,9 +59,14 @@ public class AuthController extends HttpServlet {
                 session.setAttribute(Constants.SESSION_USER, user);
                 session.setAttribute(Constants.SESSION_ROLE, user.getRoleId());
                 session.setMaxInactiveInterval(30 * 60); // 30 phút
-                // Redirect về dashboard (trực tiếp, không qua MainController)
-                resp.sendRedirect(req.getContextPath() + "/InventoryController?action=Dashboard");
+                System.out.println("[AuthController] login ok user=" + username
+                        + " sessionId=" + session.getId()
+                        + " role=" + user.getRoleId());
+                String target = req.getContextPath()
+                        + MainController.buildRedirectUrl(Constants.CONTROLLER_INVENTORY, "Dashboard");
+                resp.sendRedirect(resp.encodeRedirectURL(target));
             } else {
+                System.out.println("[AuthController] login failed user=" + username);
                 req.setAttribute(Constants.ATTR_ERROR, "Tên đăng nhập hoặc mật khẩu không đúng!");
                 req.getRequestDispatcher(Constants.PAGE_LOGIN).forward(req, resp);
             }
@@ -78,6 +84,7 @@ public class AuthController extends HttpServlet {
         if (session != null) {
             session.invalidate();
         }
-        resp.sendRedirect(req.getContextPath() + "/AuthController");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_LOGIN, null));
     }
 }

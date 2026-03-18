@@ -7,12 +7,13 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">⚙️</span> ${isEdit ? 'Sửa quy tắc cảnh báo' : 'Thêm quy tắc cảnh báo'}</h2>
-                <a href="${pageContext.request.contextPath}/AlertController?action=List" class="btn btn-secondary">←
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=List" class="btn btn-secondary">←
                     Danh sách quy tắc</a>
             </div>
             <div class="card">
-                <form action="${pageContext.request.contextPath}/AlertController" method="post">
-                    <input type="hidden" name="action" value="${isEdit ? 'UpdateRule' : 'CreateRule'}">
+                <form action="${pageContext.request.contextPath}/MainController" method="post">
+                    <input type="hidden" name="controller" value="AlertController">
+                    <input type="hidden" name="action" value="${isEdit ? 'Update' : 'Create'}">
                     <c:if test="${isEdit}"><input type="hidden" name="ruleId" value="${ITEM_DATA.ruleId}"></c:if>
                     <div class="form-grid">
                         <div class="form-group"><label class="form-label">Tên quy tắc *</label><input
@@ -62,7 +63,7 @@
                         </div>
                     </div>
                     <div class="form-actions">
-                        <a href="${pageContext.request.contextPath}/AlertController?action=List"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=List"
                             class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">${isEdit ? '💾 Lưu' : '➕ Tạo quy tắc'}</button>
                     </div>

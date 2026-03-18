@@ -8,7 +8,7 @@
             <div class="page-header">
                 <h2><span class="icon">${isDetail ? '📋' : '📥'}</span> ${isDetail ? 'Chi tiết phiếu nhập
                     #'.concat(ITEM_DATA.orderCode) : 'Tạo phiếu nhập'}</h2>
-                <a href="${pageContext.request.contextPath}/InboundController?action=List" class="btn btn-secondary">←
+                <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=List" class="btn btn-secondary">←
                     Danh sách</a>
             </div>
 
@@ -19,10 +19,16 @@
                         <div class="card">
                             <div class="card-header"><span class="card-title">📋 Thông tin phiếu</span>
                                 <c:if test="${o.status eq 'PENDING'}">
-                                    <form action="${pageContext.request.contextPath}/InboundController" method="post"
+                                    <form action="${pageContext.request.contextPath}/MainController" method="post"
                                         style="display:inline">
+                                        <input type="hidden" name="controller" value="InboundController">
                                         <input type="hidden" name="action" value="Approve"><input type="hidden"
                                             name="orderId" value="${o.orderId}">
+                                        <select name="locationId" class="form-control" style="display:inline-block;width:220px;margin-right:8px;">
+                                            <c:forEach var="loc" items="${locationList}">
+                                                <option value="${loc.locationId}">${loc.locationName}</option>
+                                            </c:forEach>
+                                        </select>
                                         <button class="btn btn-success btn-sm"
                                             onclick="return confirm('Duyệt và cộng tồn kho?')">✅ Duyệt phiếu</button>
                                     </form>
@@ -100,8 +106,9 @@
                 <c:otherwise>
                     <!-- CREATE FORM -->
                     <div class="card">
-                        <form action="${pageContext.request.contextPath}/InboundController" method="post"
+                        <form action="${pageContext.request.contextPath}/MainController" method="post"
                             id="inbound-form">
+                            <input type="hidden" name="controller" value="InboundController">
                             <input type="hidden" name="action" value="Create">
                             <div class="form-grid">
                                 <div class="form-group"><label class="form-label">Mã phiếu *</label><input
@@ -153,7 +160,7 @@
                             <button type="button" class="btn btn-secondary add-line-btn" onclick="addLine()">➕ Thêm
                                 dòng</button>
                             <div class="form-actions" style="margin-top:16px;">
-                                <a href="${pageContext.request.contextPath}/InboundController?action=List"
+                                <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=List"
                                     class="btn btn-secondary">Hủy</a>
                                 <button type="submit" class="btn btn-primary">💾 Lưu phiếu nhập</button>
                             </div>

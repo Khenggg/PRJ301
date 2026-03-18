@@ -7,11 +7,12 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">${isEdit ? '✏️' : '➕'}</span> ${isEdit ? 'Sửa lô thuốc' : 'Thêm lô mới'}</h2>
-                <a href="${pageContext.request.contextPath}/BatchController?action=List" class="btn btn-secondary">←
+                <a href="${pageContext.request.contextPath}/MainController?controller=BatchController&action=List" class="btn btn-secondary">←
                     Danh sách lô</a>
             </div>
             <div class="card">
-                <form action="${pageContext.request.contextPath}/BatchController" method="post">
+                <form action="${pageContext.request.contextPath}/MainController" method="post">
+                    <input type="hidden" name="controller" value="BatchController">
                     <input type="hidden" name="action" value="${isEdit ? 'Update' : 'Create'}">
                     <c:if test="${isEdit}"><input type="hidden" name="batchId" value="${ITEM_DATA.batchId}"></c:if>
                     <div class="form-grid">
@@ -40,7 +41,7 @@
                                 class="form-control" name="unitPrice" step="1000" value="${ITEM_DATA.unitPrice}"></div>
                     </div>
                     <div class="form-actions">
-                        <a href="${pageContext.request.contextPath}/BatchController?action=List"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=BatchController&action=List"
                             class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">${isEdit ? '💾 Lưu' : '➕ Tạo lô'}</button>
                     </div>

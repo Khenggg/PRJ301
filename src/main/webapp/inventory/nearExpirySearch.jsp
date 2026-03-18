@@ -7,7 +7,8 @@
             <div class="page-header">
                 <h2><span class="icon">⏰</span> Thuốc cận hạn dùng</h2>
             </div>
-            <form action="${pageContext.request.contextPath}/InventoryController" method="get" class="search-bar">
+            <form action="${pageContext.request.contextPath}/MainController" method="get" class="search-bar">
+                <input type="hidden" name="controller" value="InventoryController">
                 <input type="hidden" name="action" value="NearExpiry">
                 <label class="form-label" style="white-space:nowrap;margin:0;">Trong vòng:</label>
                 <select name="days" class="form-control" style="width:140px;">
@@ -56,9 +57,9 @@
                                                 </c:choose>
                                             </td>
                                             <td>
-                                                <a href="${pageContext.request.contextPath}/OutboundController?action=Create" class="btn-link">📤 Xuất</a>
+                                                <a href="${pageContext.request.contextPath}/MainController?controller=OutboundController&action=Create" class="btn-link">📤 Xuất</a>
                                                 <c:if test="${ib.drugId != null}">
-                                                    | <a href="${pageContext.request.contextPath}/LedgerController?action=Search&drugId=${ib.drugId}" class="btn-link">Sổ cái</a>
+                                                    | <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=Search&drugId=${ib.drugId}" class="btn-link">Sổ cái</a>
                                                 </c:if>
                                             </td>
                                         </tr>

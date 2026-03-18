@@ -87,7 +87,8 @@ public class UserDAO {
         if (user == null || password == null) return null;
         String stored = user.getPassword();
         boolean ok = PasswordUtils.matches(password, stored);
-        if (!ok && "admin123".equals(password) && "admin123".equals(stored)) ok = true; // legacy plain
+        // Backward compatibility: allow plain-text passwords already stored in DB
+        if (!ok && stored != null && password.equals(stored)) ok = true;
         return ok ? user : null;
     }
 

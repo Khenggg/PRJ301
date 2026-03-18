@@ -3,6 +3,7 @@ package com.pharmaledger.services;
 import com.pharmaledger.dao.AlertDAO;
 import com.pharmaledger.dao.BlockchainAnchorDAO;
 import com.pharmaledger.dao.InventoryDAO;
+import com.pharmaledger.dao.LedgerDAO;
 import com.pharmaledger.dao.NotificationChannelDAO;
 import com.pharmaledger.dao.NotificationDAO;
 import com.pharmaledger.dto.AlertEventDTO;
@@ -14,6 +15,7 @@ import com.pharmaledger.utils.HashUtils;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -26,6 +28,7 @@ public class AlertSchedulerService {
     private static final Logger LOG = Logger.getLogger(AlertSchedulerService.class.getName());
     private final AlertDAO alertDAO = new AlertDAO();
     private final InventoryDAO inventoryDAO = new InventoryDAO();
+    private final LedgerDAO ledgerDAO = new LedgerDAO();
     private final BlockchainAnchorDAO blockchainAnchorDAO = new BlockchainAnchorDAO();
     private final NotificationChannelDAO channelDAO = new NotificationChannelDAO();
     private final NotificationDAO notificationDAO = new NotificationDAO();
@@ -42,6 +45,9 @@ public class AlertSchedulerService {
                         break;
                     case "NEAR_EXPIRY":
                         runNearExpiryRule(rule);
+                        break;
+                    case "ANOMALY_CONSUMPTION":
+                        runAnomalyConsumptionRule(rule);
                         break;
                     default:
                         break;
@@ -92,6 +98,43 @@ public class AlertSchedulerService {
             int eventId = alertDAO.insertEvent(ev);
             if (eventId > 0) {
                 String payload = "AlertEvent|" + eventId + "|" + rule.getRuleId() + "|" + ib.getDrugId() + "|" + ib.getBatchId() + "|NEAR_EXPIRY|" + ev.getTitle();
+                blockchainAnchorDAO.insert("AlertEvent", eventId, HashUtils.sha256(payload), null);
+                sendAlertNotifications(eventId, ev.getTitle(), ev.getDescription());
+            }
+        }
+    }
+
+    private void runAnomalyConsumptionRule(AlertRuleDTO rule) throws SQLException, ClassNotFoundException {
+        int recentDays = 7;
+        int baselineDays = 30;
+        double zThreshold = rule.getThreshold() != null ? rule.getThreshold().doubleValue() : 2.0;
+
+        List<Map<String, Object>> anomalies = ledgerDAO.findAnomalousConsumption(recentDays, baselineDays, zThreshold);
+        for (Map<String, Object> row : anomalies) {
+            Integer drugId = (Integer) row.get("drugId");
+            if (drugId == null) continue;
+            if (alertDAO.hasRecentOpenEvent(rule.getRuleId(), drugId, null)) continue;
+
+            int recentQty = ((Number) row.get("recentQty")).intValue();
+            double baselineAvg = ((Number) row.get("baselineAvg")).doubleValue();
+            double baselineStd = ((Number) row.get("baselineStd")).doubleValue();
+            double z = ((Number) row.get("zScore")).doubleValue();
+
+            AlertEventDTO ev = new AlertEventDTO();
+            ev.setRuleId(rule.getRuleId());
+            ev.setDrugId(drugId);
+            ev.setBatchId(null);
+            ev.setAlertType("ANOMALY_CONSUMPTION");
+            ev.setSeverity(rule.getSeverity());
+            ev.setTitle("Bất thường tiêu thụ: drugId=" + drugId);
+            ev.setDescription("Recent " + recentDays + "d: " + recentQty
+                    + ", baseline avg/day: " + String.format("%.2f", baselineAvg)
+                    + ", std: " + String.format("%.2f", baselineStd)
+                    + ", z=" + String.format("%.2f", z));
+
+            int eventId = alertDAO.insertEvent(ev);
+            if (eventId > 0) {
+                String payload = "AlertEvent|" + eventId + "|" + rule.getRuleId() + "|" + drugId + "|ANOMALY_CONSUMPTION|" + ev.getTitle();
                 blockchainAnchorDAO.insert("AlertEvent", eventId, HashUtils.sha256(payload), null);
                 sendAlertNotifications(eventId, ev.getTitle(), ev.getDescription());
             }

@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Controller xem dự báo nhu cầu và gợi ý nhập hàng
  */
-@WebServlet(name = "ForecastController", urlPatterns = { "/ForecastController", "/controller/ForecastController" })
+@WebServlet(name = "ForecastController", urlPatterns = { "/controller/ForecastController" })
 public class ForecastController extends HttpServlet {
 
     private final ForecastDAO forecastDAO = new ForecastDAO();

@@ -6,11 +6,12 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">👤</span> Phân công Case #${ITEM_DATA.caseId}</h2>
-                <a href="${pageContext.request.contextPath}/CaseController?action=Detail&caseId=${ITEM_DATA.caseId}"
+                <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Detail&caseId=${ITEM_DATA.caseId}"
                     class="btn btn-secondary">← Chi tiết</a>
             </div>
             <div class="card" style="max-width:480px;">
-                <form action="${pageContext.request.contextPath}/CaseController" method="post">
+                <form action="${pageContext.request.contextPath}/MainController" method="post">
+                    <input type="hidden" name="controller" value="CaseController">
                     <input type="hidden" name="action" value="Assign">
                     <input type="hidden" name="caseId" value="${ITEM_DATA.caseId}">
                     <div class="form-group">
@@ -29,7 +30,7 @@
                             placeholder="Hướng dẫn hoặc ghi chú..."></textarea>
                     </div>
                     <div class="form-actions">
-                        <a href="${pageContext.request.contextPath}/CaseController?action=Detail&caseId=${ITEM_DATA.caseId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Detail&caseId=${ITEM_DATA.caseId}"
                             class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">👤 Phân công</button>
                     </div>

@@ -10,13 +10,15 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
 /**
  * Controller quản lý lô thuốc (Batch CRUD)
  */
-@WebServlet(name = "BatchController", urlPatterns = { "/BatchController", "/controller/BatchController" })
+@WebServlet(name = "BatchController", urlPatterns = { "/controller/BatchController" })
 public class BatchController extends HttpServlet {
 
     private final BatchDAO batchDAO = new BatchDAO();
@@ -67,8 +69,12 @@ public class BatchController extends HttpServlet {
                 case Constants.ACTION_UPDATE:
                     updateBatch(req, resp);
                     break;
+                case Constants.ACTION_DELETE:
+                    deleteBatch(req, resp);
+                    break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/BatchController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_BATCH, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -102,7 +108,8 @@ public class BatchController extends HttpServlet {
     private void createBatch(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         batchDAO.insert(buildFromRequest(req));
-        resp.sendRedirect(req.getContextPath() + "/BatchController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_BATCH, Constants.ACTION_LIST));
     }
 
     private void updateBatch(HttpServletRequest req, HttpServletResponse resp)
@@ -110,7 +117,28 @@ public class BatchController extends HttpServlet {
         BatchDTO b = buildFromRequest(req);
         b.setBatchId(Integer.parseInt(req.getParameter("batchId")));
         batchDAO.update(b);
-        resp.sendRedirect(req.getContextPath() + "/BatchController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_BATCH, Constants.ACTION_LIST));
+    }
+
+    private void deleteBatch(HttpServletRequest req, HttpServletResponse resp)
+            throws Exception, IOException {
+        int batchId = Integer.parseInt(req.getParameter("batchId"));
+        String message;
+        if (batchDAO.canHardDelete(batchId)) {
+            boolean ok = batchDAO.hardDelete(batchId);
+            message = ok ? "Xóa lô thành công" : "Không thể xóa lô";
+        } else {
+            message = "Không thể xóa: lô còn tồn hoặc đã phát sinh giao dịch/audit";
+        }
+
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_BATCH, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=" + urlEncode(message)));
+    }
+
+    private static String urlEncode(String v) {
+        return URLEncoder.encode(v == null ? "" : v, StandardCharsets.UTF_8);
     }
 
     private BatchDTO buildFromRequest(HttpServletRequest req) throws Exception {

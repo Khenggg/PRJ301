@@ -6,14 +6,14 @@
         <div class="page-content">
             <c:set var="ct" value="${ITEM_DATA}" />
             <div class="page-header">
-                <h2><span class="icon">📁</span> Case #${ct.caseId}: ${ct.title}</h2>
+                <h2><span class="icon">📁</span> Case #${ct.caseId}: ${ct.alertTitle}</h2>
                 <div class="d-flex">
-                    <a href="${pageContext.request.contextPath}/CaseController?action=List" class="btn btn-secondary">←
+                    <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List" class="btn btn-secondary">←
                         Danh sách</a>
-                    <a href="${pageContext.request.contextPath}/CaseController?action=Assign&caseId=${ct.caseId}"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Assign&caseId=${ct.caseId}"
                         class="btn btn-secondary">👤 Phân công</a>
                     <c:if test="${ct.status ne 'CLOSED'}">
-                        <a href="${pageContext.request.contextPath}/CaseController?action=Close&caseId=${ct.caseId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Close&caseId=${ct.caseId}"
                             class="btn btn-success">✅ Đóng case</a>
                     </c:if>
                 </div>
@@ -28,14 +28,14 @@
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">Tiêu đề</div>
-                            <div class="detail-value"><strong>${ct.title}</strong></div>
+                            <div class="detail-value"><strong>${ct.alertTitle}</strong></div>
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">Cảnh báo LK</div>
                             <div class="detail-value">
                                 <c:choose>
                                     <c:when test="${not empty ct.eventId}"><a
-                                            href="${pageContext.request.contextPath}/AlertController?action=AlertDetail&eventId=${ct.eventId}">🚨
+                                            href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertDetail&eventId=${ct.eventId}">🚨
                                             Alert #${ct.eventId}</a></c:when>
                                     <c:otherwise>–</c:otherwise>
                                 </c:choose>
@@ -87,7 +87,7 @@
                     <div class="card-header"><span class="card-title">📝 Mô tả & Giải pháp</span></div>
                     <div class="detail-label">Mô tả</div>
                     <div style="background:var(--bg-hover);border-radius:var(--radius);padding:12px;margin-top:8px;">
-                        ${empty ct.description ? 'Không có mô tả' : ct.description}</div>
+                        ${empty ct.alertType ? 'Không có mô tả' : ct.alertType}</div>
                     <c:if test="${not empty ct.resolution}">
                         <div class="detail-label" style="margin-top:16px;">Giải pháp</div>
                         <div

@@ -6,7 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">🤖</span> AI Giải thích cảnh báo #${ITEM_DATA.eventId}</h2>
-                <a href="${pageContext.request.contextPath}/AlertController?action=AlertDetail&eventId=${ITEM_DATA.eventId}"
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertDetail&eventId=${ITEM_DATA.eventId}"
                     class="btn btn-secondary">← Chi tiết cảnh báo</a>
             </div>
             <div class="card">
@@ -24,7 +24,7 @@
                             <p><strong>Phân tích:</strong> Cảnh báo <em>${ITEM_DATA.ruleType}</em> được kích hoạt cho
                                 thuốc <strong>${ITEM_DATA.drugName}</strong>
                                 (Lô <code>${ITEM_DATA.batchNumber}</code>) vì giá trị thực tế
-                                (<strong>${ITEM_DATA.actualValue}</strong>)
+                                (<strong>${ITEM_DATA.description}</strong>)
                                 đã vượt ngưỡng cấu hình (<strong>${ITEM_DATA.thresholdValue}</strong>).</p>
                             <br>
                             <p><strong>Khuyến nghị:</strong></p>
@@ -40,11 +40,11 @@
             <div class="card" style="margin-top:16px;">
                 <div class="card-header"><span class="card-title">⚡ Hành động đề xuất</span></div>
                 <div class="d-flex flex-wrap" style="gap:8px;flex-wrap:wrap;">
-                    <a href="${pageContext.request.contextPath}/CaseController?action=Create&eventId=${ITEM_DATA.eventId}"
-                        class="btn btn-primary">📁 Tạo Case xử lý</a>
-                    <a href="${pageContext.request.contextPath}/ForecastController?action=ReorderSuggest"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List"
+                        class="btn btn-primary">📁 Danh sách Case</a>
+                    <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=ReorderSuggest"
                         class="btn btn-secondary">🔄 Xem gợi ý nhập hàng</a>
-                    <a href="${pageContext.request.contextPath}/InboundController?action=Create"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create"
                         class="btn btn-secondary">📥 Tạo phiếu nhập</a>
                 </div>
             </div>

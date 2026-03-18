@@ -184,4 +184,42 @@ public class BatchDAO {
         ps.setInt(2, batchId);
         return ps.executeUpdate() > 0;
     }
+
+    public boolean canHardDelete(int batchId) throws ClassNotFoundException, SQLException {
+        String sql = "SELECT "
+                + "(SELECT currentQuantity FROM Batches WHERE batchId = ?) AS currentQty, "
+                + "(SELECT COUNT(1) FROM InventoryBalances WHERE batchId = ? AND quantity <> 0) AS balCount, "
+                + "(SELECT COUNT(1) FROM StockLedger WHERE batchId = ?) AS ledgerCount";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, batchId);
+            ps.setInt(2, batchId);
+            ps.setInt(3, batchId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                int currentQty = rs.getInt("currentQty");
+                int balCount = rs.getInt("balCount");
+                int ledgerCount = rs.getInt("ledgerCount");
+                return currentQty == 0 && balCount == 0 && ledgerCount == 0;
+            }
+            return false;
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+    }
+
+    public boolean hardDelete(int batchId) throws ClassNotFoundException, SQLException {
+        String sql = "DELETE FROM Batches WHERE batchId = ?";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, batchId);
+            return ps.executeUpdate() > 0;
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+    }
 }

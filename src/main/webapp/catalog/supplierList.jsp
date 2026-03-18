@@ -6,7 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">🏪</span> Nhà cung cấp</h2>
-                <a href="${pageContext.request.contextPath}/SupplierController?action=Create" class="btn btn-primary">➕
+                <a href="${pageContext.request.contextPath}/MainController?controller=SupplierController&action=Create" class="btn btn-primary">➕
                     Thêm NCC</a>
             </div>
             <div class="card">
@@ -45,11 +45,12 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/SupplierController?action=Update&supplierId=${s.supplierId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=SupplierController&action=Update&supplierId=${s.supplierId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
-                                                    <form action="${pageContext.request.contextPath}/SupplierController"
+                                                    <form action="${pageContext.request.contextPath}/MainController"
                                                         method="post" style="display:inline"
                                                         onsubmit="return confirm('Ngừng hợp tác?')">
+                                                        <input type="hidden" name="controller" value="SupplierController">
                                                         <input type="hidden" name="action" value="Delete"><input
                                                             type="hidden" name="supplierId" value="${s.supplierId}">
                                                         <button class="btn btn-danger btn-sm">🗑</button>

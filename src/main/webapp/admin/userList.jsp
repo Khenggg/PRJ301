@@ -6,7 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">👤</span> Quản lý người dùng</h2>
-                <a href="${pageContext.request.contextPath}/UserController?action=Create" class="btn btn-primary">➕ Thêm
+                <a href="${pageContext.request.contextPath}/MainController?controller=UserController&action=Create" class="btn btn-primary">➕ Thêm
                     người dùng</a>
             </div>
 
@@ -16,7 +16,8 @@
                         <span class="card-title">${not empty ITEM_DATA ? '✏️ Sửa người dùng' : '➕ Thêm người dùng
                             mới'}</span>
                     </div>
-                    <form action="${pageContext.request.contextPath}/UserController" method="post">
+                    <form action="${pageContext.request.contextPath}/MainController" method="post">
+                        <input type="hidden" name="controller" value="UserController">
                         <input type="hidden" name="action" value="${not empty ITEM_DATA ? 'Update' : 'Create'}">
                         <c:if test="${not empty ITEM_DATA}"><input type="hidden" name="userId"
                                 value="${ITEM_DATA.userId}"></c:if>
@@ -56,7 +57,7 @@
                             </div>
                         </div>
                         <div class="form-actions" style="margin-top:16px;">
-                            <a href="${pageContext.request.contextPath}/UserController?action=List"
+                            <a href="${pageContext.request.contextPath}/MainController?controller=UserController&action=List"
                                 class="btn btn-secondary">Hủy</a>
                             <button type="submit" class="btn btn-primary">${not empty ITEM_DATA ? '💾 Lưu' : '➕
                                 Tạo'}</button>
@@ -110,11 +111,12 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/UserController?action=Update&userId=${u.userId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=UserController&action=Update&userId=${u.userId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
-                                                    <form action="${pageContext.request.contextPath}/UserController"
+                                                    <form action="${pageContext.request.contextPath}/MainController"
                                                         method="post" style="display:inline"
                                                         onsubmit="return confirm('Vô hiệu hóa?')">
+                                                        <input type="hidden" name="controller" value="UserController">
                                                         <input type="hidden" name="action" value="Delete">
                                                         <input type="hidden" name="userId" value="${u.userId}">
                                                         <button class="btn btn-danger btn-sm">🚫</button>

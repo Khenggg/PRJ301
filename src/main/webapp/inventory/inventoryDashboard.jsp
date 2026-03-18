@@ -8,9 +8,9 @@
             <div class="page-header">
                 <h2><span class="icon">📊</span> Dashboard Tồn kho</h2>
                 <div class="d-flex">
-                    <a href="${pageContext.request.contextPath}/InventoryController?action=NearExpiry&days=30"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=InventoryController&action=NearExpiry&days=30"
                         class="btn btn-warning">⏰ Cận hạn</a>
-                    <a href="${pageContext.request.contextPath}/InventoryController?action=LowStock"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=InventoryController&action=LowStock"
                         class="btn btn-danger">📉 Tồn thấp</a>
                 </div>
             </div>
@@ -48,7 +48,8 @@
             </div>
 
             <!-- Search -->
-            <form action="${pageContext.request.contextPath}/InventoryController" method="get" class="search-bar">
+            <form action="${pageContext.request.contextPath}/MainController" method="get" class="search-bar">
+                <input type="hidden" name="controller" value="InventoryController">
                 <input type="hidden" name="action" value="Search">
                 <div class="search-input-wrap">
                     <span class="search-icon">🔍</span>

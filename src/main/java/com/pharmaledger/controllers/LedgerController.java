@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * Controller xem sổ cái tồn kho (read-only audit trail)
  */
-@WebServlet(name = "LedgerController", urlPatterns = { "/LedgerController", "/controller/LedgerController" })
+@WebServlet(name = "LedgerController", urlPatterns = { "/controller/LedgerController" })
 public class LedgerController extends HttpServlet {
 
     private final LedgerDAO ledgerDAO = new LedgerDAO();

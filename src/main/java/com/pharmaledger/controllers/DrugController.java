@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Controller quản lý thuốc (Drug CRUD + Search)
  */
-@WebServlet(name = "DrugController", urlPatterns = { "/DrugController", "/controller/DrugController" })
+@WebServlet(name = "DrugController", urlPatterns = { "/controller/DrugController" })
 public class DrugController extends HttpServlet {
 
     private final DrugDAO drugDAO = new DrugDAO();
@@ -71,7 +71,8 @@ public class DrugController extends HttpServlet {
                     deleteDrug(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/DrugController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_DRUG, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -118,7 +119,8 @@ public class DrugController extends HttpServlet {
             throws Exception, IOException {
         DrugDTO d = buildFromRequest(req);
         drugDAO.insert(d);
-        resp.sendRedirect(req.getContextPath() + "/DrugController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_DRUG, Constants.ACTION_LIST));
     }
 
     private void updateDrug(HttpServletRequest req, HttpServletResponse resp)
@@ -126,14 +128,16 @@ public class DrugController extends HttpServlet {
         DrugDTO d = buildFromRequest(req);
         d.setDrugId(Integer.parseInt(req.getParameter("drugId")));
         drugDAO.update(d);
-        resp.sendRedirect(req.getContextPath() + "/DrugController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_DRUG, Constants.ACTION_LIST));
     }
 
     private void deleteDrug(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         int id = Integer.parseInt(req.getParameter("drugId"));
         drugDAO.delete(id);
-        resp.sendRedirect(req.getContextPath() + "/DrugController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_DRUG, Constants.ACTION_LIST));
     }
 
     private DrugDTO buildFromRequest(HttpServletRequest req) {

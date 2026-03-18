@@ -6,17 +6,16 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">📁</span> Case xử lý</h2>
-                <a href="${pageContext.request.contextPath}/CaseController?action=Create" class="btn btn-primary">➕ Tạo
-                    case</a>
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertList" class="btn btn-primary">➕ Tạo case từ cảnh báo</a>
             </div>
             <div class="filter-tabs">
-                <a href="${pageContext.request.contextPath}/CaseController?action=List"
+                <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List"
                     class="filter-tab ${empty param.status ? 'active':''}">Tất cả</a>
-                <a href="${pageContext.request.contextPath}/CaseController?action=List&status=OPEN"
+                <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List&status=OPEN"
                     class="filter-tab ${param.status eq 'OPEN' ? 'active':''}">🔴 OPEN</a>
-                <a href="${pageContext.request.contextPath}/CaseController?action=List&status=IN_PROGRESS"
+                <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List&status=IN_PROGRESS"
                     class="filter-tab ${param.status eq 'IN_PROGRESS' ? 'active':''}">🟡 In Progress</a>
-                <a href="${pageContext.request.contextPath}/CaseController?action=List&status=CLOSED"
+                <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List&status=CLOSED"
                     class="filter-tab ${param.status eq 'CLOSED' ? 'active':''}">🟢 Closed</a>
             </div>
             <div class="card">
@@ -40,7 +39,7 @@
                                     <c:forEach var="c" items="${LIST_DATA}">
                                         <tr>
                                             <td class="font-mono">${c.caseId}</td>
-                                            <td><strong>${c.title}</strong></td>
+                                            <td><strong>${c.alertTitle}</strong></td>
                                             <td class="text-muted">${empty c.eventId ? '–' : '#'.concat(c.eventId)}</td>
                                             <td>${empty c.assigneeName ? '<span class="text-muted">Chưa phân</span>' :
                                                 c.assigneeName}</td>
@@ -71,12 +70,12 @@
                                             <td>${c.createdAt}</td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/CaseController?action=Detail&caseId=${c.caseId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Detail&caseId=${c.caseId}"
                                                         class="btn btn-secondary btn-sm">👁</a>
-                                                    <a href="${pageContext.request.contextPath}/CaseController?action=Assign&caseId=${c.caseId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Assign&caseId=${c.caseId}"
                                                         class="btn btn-secondary btn-sm">👤</a>
                                                     <c:if test="${c.status ne 'CLOSED'}">
-                                                        <a href="${pageContext.request.contextPath}/CaseController?action=Close&caseId=${c.caseId}"
+                                                        <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=Close&caseId=${c.caseId}"
                                                             class="btn btn-success btn-sm">✅</a>
                                                     </c:if>
                                                 </div>

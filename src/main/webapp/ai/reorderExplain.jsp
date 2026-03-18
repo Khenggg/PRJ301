@@ -6,7 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">🤖</span> AI Giải thích – Gợi ý nhập hàng</h2>
-                <a href="${pageContext.request.contextPath}/ForecastController?action=ReorderSuggest"
+                <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=ReorderSuggest"
                     class="btn btn-secondary">← Danh sách gợi ý</a>
             </div>
             <c:set var="d" value="${ITEM_DATA}" />
@@ -65,9 +65,9 @@
                 </div>
             </div>
             <div class="d-flex" style="margin-top:16px;gap:8px;">
-                <a href="${pageContext.request.contextPath}/InboundController?action=Create" class="btn btn-primary">📥
+                <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create" class="btn btn-primary">📥
                     Tạo phiếu nhập</a>
-                <a href="${pageContext.request.contextPath}/ForecastController?action=Detail&drugId=${d.drugId}"
+                <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=Detail&drugId=${d.drugId}"
                     class="btn btn-secondary">📈 Xem dự báo chi tiết</a>
             </div>
         </div>

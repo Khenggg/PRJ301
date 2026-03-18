@@ -87,6 +87,23 @@ public class CaseDAO {
         return null;
     }
 
+    public CaseTicketDTO findByEventId(int eventId) throws ClassNotFoundException, SQLException {
+        String sql = JOIN_SQL + "WHERE ct.eventId = ?";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, eventId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
+            }
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return null;
+    }
+
     public List<CaseTicketDTO> findByStatus(String status) throws ClassNotFoundException, SQLException {
         List<CaseTicketDTO> list = new ArrayList<>();
         String sql = JOIN_SQL + "WHERE ct.status = ? ORDER BY ct.createdAt DESC";
