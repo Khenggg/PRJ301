@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Controller quản lý vị trí kho (Location CRUD)
  */
-@WebServlet(name = "LocationController", urlPatterns = { "/LocationController", "/controller/LocationController" })
+@WebServlet(name = "LocationController", urlPatterns = { "/controller/LocationController" })
 public class LocationController extends HttpServlet {
 
     private final LocationDAO locationDAO = new LocationDAO();
@@ -63,7 +63,8 @@ public class LocationController extends HttpServlet {
                     deleteLocation(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/LocationController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_LOCATION, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -89,7 +90,8 @@ public class LocationController extends HttpServlet {
     private void createLocation(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         locationDAO.insert(buildFromRequest(req));
-        resp.sendRedirect(req.getContextPath() + "/LocationController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_LOCATION, Constants.ACTION_LIST));
     }
 
     private void updateLocation(HttpServletRequest req, HttpServletResponse resp)
@@ -97,13 +99,15 @@ public class LocationController extends HttpServlet {
         InventoryLocationDTO loc = buildFromRequest(req);
         loc.setLocationId(Integer.parseInt(req.getParameter("locationId")));
         locationDAO.update(loc);
-        resp.sendRedirect(req.getContextPath() + "/LocationController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_LOCATION, Constants.ACTION_LIST));
     }
 
     private void deleteLocation(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         locationDAO.delete(Integer.parseInt(req.getParameter("locationId")));
-        resp.sendRedirect(req.getContextPath() + "/LocationController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_LOCATION, Constants.ACTION_LIST));
     }
 
     private InventoryLocationDTO buildFromRequest(HttpServletRequest req) {

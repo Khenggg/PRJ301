@@ -6,12 +6,12 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">🗒️</span> Nhật ký thao tác (Audit Log)</h2>
-                <a href="${pageContext.request.contextPath}/LedgerController?action=List" class="btn btn-secondary">📋
+                <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=List" class="btn btn-secondary">📋
                     Xem Sổ cái</a>
             </div>
             <div class="alert-box info">
                 ℹ️ Nhật ký chi tiết được ghi vào <strong>StockLedger</strong>. Xem tại trang
-                <a href="${pageContext.request.contextPath}/LedgerController?action=List">Sổ cái tồn kho</a>.
+                <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=List">Sổ cái tồn kho</a>.
             </div>
             <div class="card">
                 <div class="table-wrapper">

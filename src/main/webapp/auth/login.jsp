@@ -20,12 +20,15 @@
                         <p>Hệ thống quản lý tồn kho dược phẩm & cảnh báo tự động</p>
                     </div>
 
-                    <c:if test="${not empty ERROR_MESSAGE}">
-                        <div class="alert-box error" style="margin-bottom:16px;">❌ ${ERROR_MESSAGE}</div>
+                    <c:if test="${not empty ERROR_MESSAGE or not empty param.ERROR_MESSAGE}">
+                        <div class="alert-box error" style="margin-bottom:16px;">❌
+                            ${not empty ERROR_MESSAGE ? ERROR_MESSAGE : param.ERROR_MESSAGE}
+                        </div>
                     </c:if>
 
-                    <form action="${pageContext.request.contextPath}/AuthController" method="post" id="login-form"
+                    <form action="${pageContext.request.contextPath}/MainController" method="post" id="login-form"
                         class="login-form">
+                        <input type="hidden" name="controller" value="AuthController">
                         <input type="hidden" name="action" value="Login">
                         <div class="form-group">
                             <label class="form-label" for="username">Tên đăng nhập</label>

@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Controller quản lý nhà cung cấp (Supplier CRUD)
  */
-@WebServlet(name = "SupplierController", urlPatterns = { "/SupplierController", "/controller/SupplierController" })
+@WebServlet(name = "SupplierController", urlPatterns = { "/controller/SupplierController" })
 public class SupplierController extends HttpServlet {
 
     private final SupplierDAO supplierDAO = new SupplierDAO();
@@ -64,7 +64,8 @@ public class SupplierController extends HttpServlet {
                     deleteSupplier(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/SupplierController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_SUPPLIER, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -90,7 +91,8 @@ public class SupplierController extends HttpServlet {
     private void createSupplier(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         supplierDAO.insert(buildFromRequest(req));
-        resp.sendRedirect(req.getContextPath() + "/SupplierController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_SUPPLIER, Constants.ACTION_LIST));
     }
 
     private void updateSupplier(HttpServletRequest req, HttpServletResponse resp)
@@ -98,13 +100,15 @@ public class SupplierController extends HttpServlet {
         SupplierDTO s = buildFromRequest(req);
         s.setSupplierId(Integer.parseInt(req.getParameter("supplierId")));
         supplierDAO.update(s);
-        resp.sendRedirect(req.getContextPath() + "/SupplierController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_SUPPLIER, Constants.ACTION_LIST));
     }
 
     private void deleteSupplier(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         supplierDAO.delete(Integer.parseInt(req.getParameter("supplierId")));
-        resp.sendRedirect(req.getContextPath() + "/SupplierController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_SUPPLIER, Constants.ACTION_LIST));
     }
 
     private SupplierDTO buildFromRequest(HttpServletRequest req) {

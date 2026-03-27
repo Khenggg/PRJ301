@@ -40,7 +40,7 @@
             </div>
             <div class="alert-box info" style="margin-top:16px;">
                 ℹ️ Vai trò được gán khi tạo người dùng. Để thay đổi vai trò, chỉnh sửa tại trang
-                <a href="${pageContext.request.contextPath}/UserController?action=List">Quản lý người dùng</a>.
+                <a href="${pageContext.request.contextPath}/MainController?controller=UserController&action=List">Quản lý người dùng</a>.
             </div>
         </div>
         <jsp:include page="/common/footer.jsp" />

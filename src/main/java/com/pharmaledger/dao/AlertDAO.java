@@ -57,6 +57,17 @@ public class AlertDAO {
         } catch (SQLException ignored) {
         }
         try {
+            e.setRuleType(rs.getString("ruleType"));
+        } catch (SQLException ignored) {
+        }
+        try {
+            int thresholdValue = rs.getInt("thresholdValue");
+            if (!rs.wasNull()) {
+                e.setThresholdValue(thresholdValue);
+            }
+        } catch (SQLException ignored) {
+        }
+        try {
             e.setDrugName(rs.getString("drugName"));
         } catch (SQLException ignored) {
         }
@@ -149,7 +160,8 @@ public class AlertDAO {
 
     // ===================== EVENT READ =====================
 
-    private static final String EVENT_JOIN = "SELECT ae.*, ar.ruleName, d.drugName, b.batchNumber, u.fullname AS acknowledgedByName "
+    private static final String EVENT_JOIN = "SELECT ae.*, ar.ruleName, ar.ruleType, ar.threshold AS thresholdValue, "
+            + "d.drugName, b.batchNumber, u.fullname AS acknowledgedByName "
             + "FROM AlertEvents ae "
             + "JOIN AlertRules ar ON ae.ruleId = ar.ruleId "
             + "LEFT JOIN Drugs d ON ae.drugId = d.drugId "
@@ -185,6 +197,30 @@ public class AlertDAO {
             DBUtils.closeConnection(conn);
         }
         return null;
+    }
+
+    /**
+     * Check if there is an OPEN alert event for same ruleId+drugId+batchId in last 24h (to avoid duplicate auto-alerts)
+     */
+    public boolean hasRecentOpenEvent(int ruleId, Integer drugId, Integer batchId) throws ClassNotFoundException, SQLException {
+        String sql = "SELECT 1 FROM AlertEvents WHERE ruleId=? AND status='OPEN' " +
+                "AND (drugId=? OR (? IS NULL AND drugId IS NULL)) " +
+                "AND (batchId=? OR (? IS NULL AND batchId IS NULL)) " +
+                "AND triggeredAt >= DATEADD(HOUR,-24,GETDATE())";
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, ruleId);
+            ps.setObject(2, drugId);
+            ps.setObject(3, drugId);
+            ps.setObject(4, batchId);
+            ps.setObject(5, batchId);
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
     }
 
     public List<AlertEventDTO> findEventsByStatus(String status) throws ClassNotFoundException, SQLException {

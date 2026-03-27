@@ -6,15 +6,15 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">📤</span> Phiếu xuất kho</h2>
-                <a href="${pageContext.request.contextPath}/OutboundController?action=Create" class="btn btn-primary">➕
+                <a href="${pageContext.request.contextPath}/MainController?controller=OutboundController&action=Create" class="btn btn-primary">➕
                     Tạo phiếu xuất</a>
             </div>
             <div class="filter-tabs">
-                <a href="${pageContext.request.contextPath}/OutboundController?action=List"
+                <a href="${pageContext.request.contextPath}/MainController?controller=OutboundController&action=List"
                     class="filter-tab ${empty param.status ? 'active':''}">Tất cả</a>
-                <a href="${pageContext.request.contextPath}/OutboundController?action=List&status=PENDING"
+                <a href="${pageContext.request.contextPath}/MainController?controller=OutboundController&action=List&status=PENDING"
                     class="filter-tab ${param.status eq 'PENDING' ? 'active':''}">🟡 Chờ duyệt</a>
-                <a href="${pageContext.request.contextPath}/OutboundController?action=List&status=APPROVED"
+                <a href="${pageContext.request.contextPath}/MainController?controller=OutboundController&action=List&status=APPROVED"
                     class="filter-tab ${param.status eq 'APPROVED' ? 'active':''}">✅ Đã duyệt</a>
             </div>
             <div class="card">
@@ -53,13 +53,14 @@
                                             <td>${o.createdByName}</td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/OutboundController?action=Detail&orderId=${o.orderId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=OutboundController&action=Detail&orderId=${o.orderId}"
                                                         class="btn btn-secondary btn-sm">👁</a>
                                                     <c:if test="${o.status eq 'PENDING'}">
                                                         <form
-                                                            action="${pageContext.request.contextPath}/OutboundController"
+                                                            action="${pageContext.request.contextPath}/MainController"
                                                             method="post" style="display:inline"
                                                             onsubmit="return confirm('Duyệt và trừ tồn kho?')">
+                                                            <input type="hidden" name="controller" value="OutboundController">
                                                             <input type="hidden" name="action" value="Approve"><input
                                                                 type="hidden" name="orderId" value="${o.orderId}">
                                                             <button class="btn btn-success btn-sm">✅ Duyệt</button>

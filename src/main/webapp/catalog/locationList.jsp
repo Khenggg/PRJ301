@@ -6,7 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">📍</span> Vị trí lưu trữ</h2>
-                <a href="${pageContext.request.contextPath}/LocationController?action=Create" class="btn btn-primary">➕
+                <a href="${pageContext.request.contextPath}/MainController?controller=LocationController&action=Create" class="btn btn-primary">➕
                     Thêm vị trí</a>
             </div>
 
@@ -14,7 +14,8 @@
                 <div class="card" style="margin-bottom:20px;">
                     <div class="card-header"><span class="card-title">${not empty ITEM_DATA ? '✏️ Sửa vị trí' : '➕ Thêm
                             vị trí'}</span></div>
-                    <form action="${pageContext.request.contextPath}/LocationController" method="post">
+                    <form action="${pageContext.request.contextPath}/MainController" method="post">
+                        <input type="hidden" name="controller" value="LocationController">
                         <input type="hidden" name="action" value="${not empty ITEM_DATA ? 'Update' : 'Create'}">
                         <c:if test="${not empty ITEM_DATA}"><input type="hidden" name="locationId"
                                 value="${ITEM_DATA.locationId}"></c:if>
@@ -40,7 +41,7 @@
                                     class="form-control" name="description" value="${ITEM_DATA.description}"></div>
                         </div>
                         <div class="form-actions">
-                            <a href="${pageContext.request.contextPath}/LocationController?action=List"
+                            <a href="${pageContext.request.contextPath}/MainController?controller=LocationController&action=List"
                                 class="btn btn-secondary">Hủy</a>
                             <button type="submit" class="btn btn-primary">${not empty ITEM_DATA ? '💾 Lưu' : '➕
                                 Tạo'}</button>
@@ -72,11 +73,12 @@
                                             <td>${loc.description}</td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/LocationController?action=Update&locationId=${loc.locationId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=LocationController&action=Update&locationId=${loc.locationId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
-                                                    <form action="${pageContext.request.contextPath}/LocationController"
+                                                    <form action="${pageContext.request.contextPath}/MainController"
                                                         method="post" style="display:inline"
                                                         onsubmit="return confirm('Xóa vị trí này?')">
+                                                        <input type="hidden" name="controller" value="LocationController">
                                                         <input type="hidden" name="action" value="Delete"><input
                                                             type="hidden" name="locationId" value="${loc.locationId}">
                                                         <button class="btn btn-danger btn-sm">🗑</button>

@@ -7,6 +7,8 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 /**
  * Data Access Object for StockLedger table (audit trail)
@@ -118,14 +120,47 @@ public class LedgerDAO {
 
     public List<StockLedgerDTO> findByDateRange(Date fromDate, Date toDate)
             throws ClassNotFoundException, SQLException {
+        return search(null, null, null, fromDate, toDate);
+    }
+
+    /**
+     * Search ledger by drugId, userId, transactionType, fromDate, toDate (any combo).
+     */
+    public List<StockLedgerDTO> search(Integer drugId, Integer userId, String transactionType,
+            Date fromDate, Date toDate) throws ClassNotFoundException, SQLException {
         List<StockLedgerDTO> list = new ArrayList<>();
-        String sql = JOIN_SQL + "WHERE sl.transactionDate BETWEEN ? AND ? ORDER BY sl.transactionDate DESC";
+        StringBuilder where = new StringBuilder(" 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (drugId != null && drugId > 0) {
+            where.append(" AND sl.drugId = ? ");
+            params.add(drugId);
+        }
+        if (userId != null && userId > 0) {
+            where.append(" AND sl.userId = ? ");
+            params.add(userId);
+        }
+        if (transactionType != null && !transactionType.isEmpty()) {
+            where.append(" AND sl.transactionType = ? ");
+            params.add(transactionType);
+        }
+        if (fromDate != null) {
+            where.append(" AND sl.transactionDate >= ? ");
+            params.add(new Timestamp(fromDate.getTime()));
+        }
+        if (toDate != null) {
+            where.append(" AND sl.transactionDate <= ? ");
+            params.add(new Timestamp(toDate.getTime()));
+        }
+
+        String sql = JOIN_SQL + "WHERE " + where + " ORDER BY sl.transactionDate DESC";
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setTimestamp(1, new Timestamp(fromDate.getTime()));
-            ps.setTimestamp(2, new Timestamp(toDate.getTime()));
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
             ResultSet rs = ps.executeQuery();
             while (rs.next())
                 list.add(mapRow(rs));
@@ -135,7 +170,7 @@ public class LedgerDAO {
         return list;
     }
 
-    public boolean insert(StockLedgerDTO sl) throws ClassNotFoundException, SQLException {
+    public int insert(StockLedgerDTO sl) throws ClassNotFoundException, SQLException {
         Connection conn = null;
         try {
             conn = DBUtils.getConnection();
@@ -145,12 +180,12 @@ public class LedgerDAO {
         }
     }
 
-    /** insert overload dùng connection có sẵn (cho transaction) */
-    public boolean insert(StockLedgerDTO sl, Connection conn) throws SQLException {
+    /** insert overload dùng connection có sẵn (cho transaction). Returns generated ledgerId or -1. */
+    public int insert(StockLedgerDTO sl, Connection conn) throws SQLException {
         String sql = "INSERT INTO StockLedger (drugId, batchId, locationId, transactionType, quantity, "
                 + "balanceBefore, balanceAfter, referenceType, referenceId, reason, userId) "
                 + "VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        PreparedStatement ps = conn.prepareStatement(sql);
+        PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
         ps.setInt(1, sl.getDrugId());
         if (sl.getBatchId() != null)
             ps.setInt(2, sl.getBatchId());
@@ -177,6 +212,67 @@ public class LedgerDAO {
             ps.setNull(9, Types.INTEGER);
         ps.setString(10, sl.getReason());
         ps.setInt(11, sl.getUserId());
-        return ps.executeUpdate() > 0;
+        ps.executeUpdate();
+        ResultSet keys = ps.getGeneratedKeys();
+        if (keys != null && keys.next())
+            return keys.getInt(1);
+        return -1;
+    }
+
+    /**
+     * Simple anomaly detection for consumption spikes.
+     * Returns rows: drugId, recentQty, baselineAvg, baselineStd, zScore.
+     */
+    public List<Map<String, Object>> findAnomalousConsumption(int recentDays, int baselineDays, double zThreshold)
+            throws ClassNotFoundException, SQLException {
+        List<Map<String, Object>> result = new ArrayList<>();
+        String sql =
+                "WITH base AS ( " +
+                "  SELECT drugId, CAST(transactionDate AS DATE) AS TxDay, SUM(ABS(quantity)) AS DayQty " +
+                "  FROM StockLedger " +
+                "  WHERE transactionType='OUTBOUND' " +
+                "    AND transactionDate >= DATEADD(DAY, -?, GETDATE()) " +
+                "  GROUP BY drugId, CAST(transactionDate AS DATE) " +
+                "), recent AS ( " +
+                "  SELECT drugId, SUM(DayQty) AS RecentQty " +
+                "  FROM base WHERE TxDay >= CAST(DATEADD(DAY, -?, GETDATE()) AS DATE) GROUP BY drugId " +
+                "), stats AS ( " +
+                "  SELECT drugId, AVG(CAST(DayQty AS FLOAT)) AS BaselineAvg, " +
+                "         STDEV(CAST(DayQty AS FLOAT)) AS BaselineStd " +
+                "  FROM base WHERE TxDay < CAST(DATEADD(DAY, -?, GETDATE()) AS DATE) GROUP BY drugId " +
+                ") " +
+                "SELECT r.drugId, r.RecentQty, s.BaselineAvg, s.BaselineStd, " +
+                "       CASE WHEN s.BaselineStd IS NULL OR s.BaselineStd = 0 THEN NULL " +
+                "            ELSE (r.RecentQty - (s.BaselineAvg * ?)) / s.BaselineStd END AS ZScore " +
+                "FROM recent r JOIN stats s ON r.drugId = s.drugId " +
+                "WHERE s.BaselineAvg IS NOT NULL " +
+                "  AND (s.BaselineStd IS NOT NULL AND s.BaselineStd > 0) " +
+                "  AND ((r.RecentQty - (s.BaselineAvg * ?)) / s.BaselineStd) >= ? " +
+                "ORDER BY ZScore DESC";
+
+        Connection conn = null;
+        try {
+            conn = DBUtils.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, Math.max(baselineDays, recentDays) + 1);
+            ps.setInt(2, recentDays);
+            ps.setInt(3, recentDays);
+            ps.setInt(4, recentDays);
+            ps.setInt(5, recentDays);
+            ps.setDouble(6, zThreshold);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("drugId", rs.getInt("drugId"));
+                row.put("recentQty", rs.getInt("RecentQty"));
+                row.put("baselineAvg", rs.getDouble("BaselineAvg"));
+                row.put("baselineStd", rs.getDouble("BaselineStd"));
+                row.put("zScore", rs.getDouble("ZScore"));
+                result.add(row);
+            }
+        } finally {
+            DBUtils.closeConnection(conn);
+        }
+        return result;
     }
 }

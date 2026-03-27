@@ -36,9 +36,9 @@
                                             </td>
                                             <td class="text-center">–</td>
                                             <td>
-                                                <a href="${pageContext.request.contextPath}/InboundController?action=Create"
+                                                <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create"
                                                     class="btn btn-primary btn-sm">📥 Đặt nhập</a>
-                                                <a href="${pageContext.request.contextPath}/ForecastController?action=ReorderSuggest"
+                                                <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=ReorderSuggest"
                                                     class="btn btn-secondary btn-sm">🔄 Gợi ý</a>
                                             </td>
                                         </tr>

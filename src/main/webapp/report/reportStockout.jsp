@@ -7,27 +7,28 @@
             <div class="page-header">
                 <h2><span class="icon">📈</span> Báo cáo: Nguy cơ hết hàng (Stockout)</h2>
                 <div class="d-flex">
-                    <a href="${pageContext.request.contextPath}/ReportController?action=ExpiryWaste"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=ExpiryWaste"
                         class="btn btn-secondary">Báo cáo khác →</a>
                 </div>
             </div>
 
             <!-- Report nav tabs -->
             <div class="filter-tabs" style="margin-bottom:20px;">
-                <a href="${pageContext.request.contextPath}/ReportController?action=Stockout"
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=Stockout"
                     class="filter-tab active">📦 Stockout</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=ExpiryWaste" class="filter-tab">💊
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=ExpiryWaste" class="filter-tab">💊
                     Thất thoát HH</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=ForecastQuality"
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=ForecastQuality"
                     class="filter-tab">🤖 Chất lượng dự báo</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=AlertQuality" class="filter-tab">🚨
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=AlertQuality" class="filter-tab">🚨
                     Chất lượng cảnh báo</a>
-                <a href="${pageContext.request.contextPath}/ReportController?action=OpsLatency" class="filter-tab">⏱️ Độ
+                <a href="${pageContext.request.contextPath}/MainController?controller=ReportController&action=OpsLatency" class="filter-tab">⏱️ Độ
                     trễ vận hành</a>
             </div>
 
             <!-- Date filter -->
-            <form action="${pageContext.request.contextPath}/ReportController" method="get" class="search-bar">
+            <form action="${pageContext.request.contextPath}/MainController" method="get" class="search-bar">
+                <input type="hidden" name="controller" value="ReportController">
                 <input type="hidden" name="action" value="Stockout">
                 <label class="form-label" style="white-space:nowrap;margin:0;">Từ ngày:</label>
                 <input type="date" name="fromDate" class="form-control" style="width:160px;" value="${fromDate}">
@@ -78,7 +79,7 @@
                                                     </c:otherwise>
                                                 </c:choose>
                                             </td>
-                                            <td><a href="${pageContext.request.contextPath}/InboundController?action=Create"
+                                            <td><a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create"
                                                     class="btn btn-primary btn-sm">📥 Nhập</a></td>
                                         </tr>
                                     </c:forEach>

@@ -6,10 +6,11 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">💊</span> Danh mục thuốc</h2>
-                <a href="${pageContext.request.contextPath}/DrugController?action=Create" class="btn btn-primary">➕ Thêm
+                <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=Create" class="btn btn-primary">➕ Thêm
                     thuốc</a>
             </div>
-            <form action="${pageContext.request.contextPath}/DrugController" method="get" class="search-bar">
+            <form action="${pageContext.request.contextPath}/MainController" method="get" class="search-bar">
+                <input type="hidden" name="controller" value="DrugController">
                 <input type="hidden" name="action" value="Search">
                 <div class="search-input-wrap">
                     <span class="search-icon">🔍</span>
@@ -17,7 +18,7 @@
                         value="${keyword}">
                 </div>
                 <button type="submit" class="btn btn-primary">Tìm</button>
-                <a href="${pageContext.request.contextPath}/DrugController?action=List" class="btn btn-secondary">Đặt
+                <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=List" class="btn btn-secondary">Đặt
                     lại</a>
             </form>
             <div class="card">
@@ -58,13 +59,14 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/DrugController?action=Detail&drugId=${d.drugId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=Detail&drugId=${d.drugId}"
                                                         class="btn btn-secondary btn-sm">👁</a>
-                                                    <a href="${pageContext.request.contextPath}/DrugController?action=Update&drugId=${d.drugId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=Update&drugId=${d.drugId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
-                                                    <form action="${pageContext.request.contextPath}/DrugController"
+                                                    <form action="${pageContext.request.contextPath}/MainController"
                                                         method="post" style="display:inline"
                                                         onsubmit="return confirm('Ngừng kinh doanh thuốc này?')">
+                                                        <input type="hidden" name="controller" value="DrugController">
                                                         <input type="hidden" name="action" value="Delete"><input
                                                             type="hidden" name="drugId" value="${d.drugId}">
                                                         <button class="btn btn-danger btn-sm">🗑</button>

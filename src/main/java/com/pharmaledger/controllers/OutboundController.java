@@ -1,12 +1,14 @@
 package com.pharmaledger.controllers;
 
 import com.pharmaledger.dao.BatchDAO;
+import com.pharmaledger.dao.BlockchainAnchorDAO;
 import com.pharmaledger.dao.InventoryDAO;
 import com.pharmaledger.dao.LedgerDAO;
 import com.pharmaledger.dao.LocationDAO;
 import com.pharmaledger.dao.OutboundDAO;
 import com.pharmaledger.dto.*;
 import com.pharmaledger.utils.Constants;
+import com.pharmaledger.utils.HashUtils;
 
 import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
@@ -16,7 +18,7 @@ import java.io.IOException;
 /**
  * Controller quản lý phiếu xuất kho
  */
-@WebServlet(name = "OutboundController", urlPatterns = { "/OutboundController", "/controller/OutboundController" })
+@WebServlet(name = "OutboundController", urlPatterns = { "/controller/OutboundController" })
 public class OutboundController extends HttpServlet {
 
     private final OutboundDAO outboundDAO = new OutboundDAO();
@@ -24,6 +26,7 @@ public class OutboundController extends HttpServlet {
     private final LocationDAO locationDAO = new LocationDAO();
     private final InventoryDAO inventoryDAO = new InventoryDAO();
     private final LedgerDAO ledgerDAO = new LedgerDAO();
+    private final BlockchainAnchorDAO blockchainAnchorDAO = new BlockchainAnchorDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -69,7 +72,8 @@ public class OutboundController extends HttpServlet {
                     approveOrder(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -120,7 +124,8 @@ public class OutboundController extends HttpServlet {
             }
         }
 
-        resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_LIST));
     }
 
     /**
@@ -134,7 +139,8 @@ public class OutboundController extends HttpServlet {
 
         OutboundOrderDTO order = outboundDAO.findById(orderId);
         if (order == null || !Constants.STATUS_PENDING.equals(order.getStatus())) {
-            resp.sendRedirect(req.getContextPath() + "/OutboundController?action=List");
+            resp.sendRedirect(req.getContextPath()
+                    + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_LIST));
             return;
         }
 
@@ -159,7 +165,13 @@ public class OutboundController extends HttpServlet {
                 ledger.setReferenceType("OutboundOrder");
                 ledger.setReferenceId(orderId);
                 ledger.setUserId(loginUser.getUserId());
-                ledgerDAO.insert(ledger, txConn);
+                int ledgerId = ledgerDAO.insert(ledger, txConn);
+                if (ledgerId > 0) {
+                    String payload = "StockLedger|" + ledgerId + "|" + ledger.getDrugId() + "|" + ledger.getBatchId()
+                            + "|" + ledger.getLocationId() + "|" + ledger.getTransactionType() + "|" + ledger.getQuantity()
+                            + "|" + ledger.getUserId() + "|" + ledger.getReferenceType() + "|" + orderId;
+                    blockchainAnchorDAO.insert("StockLedger", ledgerId, HashUtils.sha256(payload), txConn);
+                }
             }
             // 4. Cập nhật trạng thái đơn
             outboundDAO.approve(orderId, loginUser.getUserId(), txConn);
@@ -178,6 +190,7 @@ public class OutboundController extends HttpServlet {
             com.pharmaledger.utils.DBUtils.closeConnection(txConn);
         }
 
-        resp.sendRedirect(req.getContextPath() + "/OutboundController?action=Detail&orderId=" + orderId);
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_OUTBOUND, Constants.ACTION_DETAIL, "orderId=" + orderId));
     }
 }

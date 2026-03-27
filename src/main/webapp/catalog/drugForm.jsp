@@ -8,11 +8,12 @@
             <div class="page-header">
                 <h2><span class="icon">${isEdit ? '✏️' : '➕'}</span> ${isEdit ? 'Chỉnh sửa thuốc' : 'Thêm thuốc mới'}
                 </h2>
-                <a href="${pageContext.request.contextPath}/DrugController?action=List" class="btn btn-secondary">← Danh
+                <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=List" class="btn btn-secondary">← Danh
                     sách thuốc</a>
             </div>
             <div class="card">
-                <form action="${pageContext.request.contextPath}/DrugController" method="post">
+                <form action="${pageContext.request.contextPath}/MainController" method="post">
+                    <input type="hidden" name="controller" value="DrugController">
                     <input type="hidden" name="action" value="${isEdit ? 'Update' : 'Create'}">
                     <c:if test="${isEdit}"><input type="hidden" name="drugId" value="${ITEM_DATA.drugId}"></c:if>
                     <div class="form-grid">
@@ -66,7 +67,7 @@
                                 placeholder="Ghi chú thêm...">${ITEM_DATA.description}</textarea></div>
                     </div>
                     <div class="form-actions">
-                        <a href="${pageContext.request.contextPath}/DrugController?action=List"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=List"
                             class="btn btn-secondary">Hủy</a>
                         <button type="submit" class="btn btn-primary">${isEdit ? '💾 Lưu thay đổi' : '➕ Thêm
                             thuốc'}</button>

@@ -24,6 +24,8 @@ public class AlertEventDTO implements Serializable {
 
     // Joined fields
     private String ruleName;
+    private String ruleType;
+    private Integer thresholdValue;
     private String drugName;
     private String batchNumber;
     private String acknowledgedByName;
@@ -142,6 +144,22 @@ public class AlertEventDTO implements Serializable {
 
     public void setRuleName(String ruleName) {
         this.ruleName = ruleName;
+    }
+
+    public String getRuleType() {
+        return ruleType;
+    }
+
+    public void setRuleType(String ruleType) {
+        this.ruleType = ruleType;
+    }
+
+    public Integer getThresholdValue() {
+        return thresholdValue;
+    }
+
+    public void setThresholdValue(Integer thresholdValue) {
+        this.thresholdValue = thresholdValue;
     }
 
     public String getDrugName() {

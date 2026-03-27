@@ -16,11 +16,13 @@ public class InventoryBalanceDTO implements Serializable {
     private Date updatedAt;
 
     // Joined fields for display
+    private Integer drugId;
     private String batchNumber;
     private String drugName;
     private String drugCode;
     private String locationName;
     private Date expiryDate;
+    private Integer daysToExpiry;
 
     public InventoryBalanceDTO() {
     }
@@ -70,6 +72,14 @@ public class InventoryBalanceDTO implements Serializable {
         return batchNumber;
     }
 
+    public Integer getDrugId() {
+        return drugId;
+    }
+
+    public void setDrugId(Integer drugId) {
+        this.drugId = drugId;
+    }
+
     public void setBatchNumber(String batchNumber) {
         this.batchNumber = batchNumber;
     }
@@ -104,5 +114,13 @@ public class InventoryBalanceDTO implements Serializable {
 
     public void setExpiryDate(Date expiryDate) {
         this.expiryDate = expiryDate;
+    }
+
+    public Integer getDaysToExpiry() {
+        return daysToExpiry;
+    }
+
+    public void setDaysToExpiry(Integer daysToExpiry) {
+        this.daysToExpiry = daysToExpiry;
     }
 }

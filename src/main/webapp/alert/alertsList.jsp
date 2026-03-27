@@ -8,13 +8,13 @@
                 <h2><span class="icon">🚨</span> Danh sách cảnh báo</h2>
             </div>
             <div class="filter-tabs">
-                <a href="${pageContext.request.contextPath}/AlertController?action=AlertList"
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertList"
                     class="filter-tab ${empty param.status ? 'active':''}">Tất cả</a>
-                <a href="${pageContext.request.contextPath}/AlertController?action=AlertList&status=OPEN"
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertList&status=OPEN"
                     class="filter-tab ${param.status eq 'OPEN' ? 'active':''}">🔴 OPEN</a>
-                <a href="${pageContext.request.contextPath}/AlertController?action=AlertList&status=ACKNOWLEDGED"
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertList&status=ACKNOWLEDGED"
                     class="filter-tab ${param.status eq 'ACKNOWLEDGED' ? 'active':''}">🟡 ACK</a>
-                <a href="${pageContext.request.contextPath}/AlertController?action=AlertList&status=RESOLVED"
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertList&status=RESOLVED"
                     class="filter-tab ${param.status eq 'RESOLVED' ? 'active':''}">🟢 Resolved</a>
             </div>
             <div class="card">
@@ -65,28 +65,19 @@
                                                     </c:otherwise>
                                                 </c:choose>
                                             </td>
-                                            <td>${ev.detectedAt}</td>
+                                            <td>${ev.triggeredAt}</td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/AlertController?action=AlertDetail&eventId=${ev.eventId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertDetail&eventId=${ev.eventId}"
                                                         class="btn btn-secondary btn-sm">👁</a>
                                                     <c:if test="${ev.status eq 'OPEN'}">
                                                         <form
-                                                            action="${pageContext.request.contextPath}/AlertController"
+                                                            action="${pageContext.request.contextPath}/MainController"
                                                             method="post" style="display:inline">
-                                                            <input type="hidden" name="action" value="AckAlert"><input
+                                                            <input type="hidden" name="controller" value="AlertController">
+                                                            <input type="hidden" name="action" value="Acknowledge"><input
                                                                 type="hidden" name="eventId" value="${ev.eventId}">
                                                             <button class="btn btn-warning btn-sm">✔ ACK</button>
-                                                        </form>
-                                                    </c:if>
-                                                    <c:if test="${ev.status ne 'RESOLVED'}">
-                                                        <form
-                                                            action="${pageContext.request.contextPath}/AlertController"
-                                                            method="post" style="display:inline">
-                                                            <input type="hidden" name="action"
-                                                                value="ResolveAlert"><input type="hidden" name="eventId"
-                                                                value="${ev.eventId}">
-                                                            <button class="btn btn-success btn-sm">✅</button>
                                                         </form>
                                                     </c:if>
                                                 </div>

@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Controller quản lý cảnh báo: AlertRules + AlertEvents
  */
-@WebServlet(name = "AlertController", urlPatterns = { "/AlertController", "/controller/AlertController" })
+@WebServlet(name = "AlertController", urlPatterns = { "/controller/AlertController" })
 public class AlertController extends HttpServlet {
 
     private final AlertDAO alertDAO = new AlertDAO();
@@ -76,7 +76,8 @@ public class AlertController extends HttpServlet {
                     acknowledge(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/AlertController?action=AlertList");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_ALERT, "AlertList"));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -104,7 +105,8 @@ public class AlertController extends HttpServlet {
     private void createRule(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         alertDAO.insertRule(buildRuleFromRequest(req));
-        resp.sendRedirect(req.getContextPath() + "/AlertController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_ALERT, Constants.ACTION_LIST));
     }
 
     private void updateRule(HttpServletRequest req, HttpServletResponse resp)
@@ -112,7 +114,8 @@ public class AlertController extends HttpServlet {
         AlertRuleDTO r = buildRuleFromRequest(req);
         r.setRuleId(Integer.parseInt(req.getParameter("ruleId")));
         alertDAO.updateRule(r);
-        resp.sendRedirect(req.getContextPath() + "/AlertController?action=List");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_ALERT, Constants.ACTION_LIST));
     }
 
     private AlertRuleDTO buildRuleFromRequest(HttpServletRequest req) {
@@ -160,6 +163,7 @@ public class AlertController extends HttpServlet {
         UserDTO loginUser = (UserDTO) req.getSession().getAttribute(Constants.SESSION_USER);
         int eventId = Integer.parseInt(req.getParameter("eventId"));
         alertDAO.acknowledge(eventId, loginUser.getUserId());
-        resp.sendRedirect(req.getContextPath() + "/AlertController?action=AlertDetail&eventId=" + eventId);
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_ALERT, "AlertDetail", "eventId=" + eventId));
     }
 }

@@ -2,7 +2,9 @@ package com.pharmaledger.controllers;
 
 import com.pharmaledger.dao.DrugDAO;
 import com.pharmaledger.dao.LedgerDAO;
+import com.pharmaledger.dao.UserDAO;
 import com.pharmaledger.dto.DrugDTO;
+import com.pharmaledger.dto.UserDTO;
 import com.pharmaledger.dto.StockLedgerDTO;
 import com.pharmaledger.utils.Constants;
 
@@ -17,11 +19,12 @@ import java.util.List;
 /**
  * Controller xem sổ cái tồn kho (read-only audit trail)
  */
-@WebServlet(name = "LedgerController", urlPatterns = { "/LedgerController", "/controller/LedgerController" })
+@WebServlet(name = "LedgerController", urlPatterns = { "/controller/LedgerController" })
 public class LedgerController extends HttpServlet {
 
     private final LedgerDAO ledgerDAO = new LedgerDAO();
     private final DrugDAO drugDAO = new DrugDAO();
+    private final UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -60,6 +63,8 @@ public class LedgerController extends HttpServlet {
             throws Exception, ServletException, IOException {
         List<StockLedgerDTO> list = ledgerDAO.findAll();
         req.setAttribute(Constants.ATTR_LIST, list);
+        req.setAttribute("drugList", drugDAO.findAll());
+        req.setAttribute("userList", userDAO.findAll());
         req.getRequestDispatcher(Constants.PAGE_LEDGER_LIST).forward(req, resp);
     }
 
@@ -73,25 +78,29 @@ public class LedgerController extends HttpServlet {
     private void showSearch(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, ServletException, IOException {
         String drugIdStr = req.getParameter("drugId");
+        String userIdStr = req.getParameter("userId");
+        String transactionType = req.getParameter("transactionType");
         String fromStr = req.getParameter("fromDate");
         String toStr = req.getParameter("toDate");
 
-        List<StockLedgerDTO> list;
+        Integer drugId = (drugIdStr != null && !drugIdStr.isEmpty()) ? Integer.parseInt(drugIdStr) : null;
+        Integer userId = (userIdStr != null && !userIdStr.isEmpty()) ? Integer.parseInt(userIdStr) : null;
+        if (transactionType != null && transactionType.isEmpty()) transactionType = null;
+
+        Date from = null, to = null;
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        if (fromStr != null && !fromStr.isEmpty()) from = sdf.parse(fromStr);
+        if (toStr != null && !toStr.isEmpty()) to = sdf.parse(toStr);
 
-        if (drugIdStr != null && !drugIdStr.isEmpty()) {
-            list = ledgerDAO.findByDrugId(Integer.parseInt(drugIdStr));
-        } else if (fromStr != null && !fromStr.isEmpty() && toStr != null && !toStr.isEmpty()) {
-            Date from = sdf.parse(fromStr);
-            Date to = sdf.parse(toStr);
-            list = ledgerDAO.findByDateRange(from, to);
-        } else {
-            list = ledgerDAO.findAll();
-        }
-
-        List<DrugDTO> drugList = drugDAO.findAll();
+        List<StockLedgerDTO> list = ledgerDAO.search(drugId, userId, transactionType, from, to);
         req.setAttribute(Constants.ATTR_LIST, list);
-        req.setAttribute("drugList", drugList);
+        req.setAttribute("drugList", drugDAO.findAll());
+        req.setAttribute("userList", userDAO.findAll());
+        req.setAttribute("searchDrugId", drugId);
+        req.setAttribute("searchUserId", userId);
+        req.setAttribute("searchTransactionType", transactionType);
+        req.setAttribute("searchFromDate", fromStr);
+        req.setAttribute("searchToDate", toStr);
         req.getRequestDispatcher(Constants.PAGE_LEDGER_LIST).forward(req, resp);
     }
 }

@@ -8,24 +8,23 @@
             <div class="page-header">
                 <h2><span class="icon">🚨</span> Cảnh báo #${ev.eventId}</h2>
                 <div class="d-flex">
-                    <a href="${pageContext.request.contextPath}/AlertController?action=AlertList"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertList"
                         class="btn btn-secondary">← Danh sách</a>
-                    <a href="${pageContext.request.contextPath}/AlertController?action=AlertExplain&eventId=${ev.eventId}"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=AlertExplain&eventId=${ev.eventId}"
                         class="btn btn-secondary">🤖 AI Giải thích</a>
+                        <form action="${pageContext.request.contextPath}/MainController" method="post" style="display:inline">
+                            <input type="hidden" name="controller" value="CaseController">
+                            <input type="hidden" name="action" value="Create">
+                            <input type="hidden" name="eventId" value="${ev.eventId}">
+                            <button class="btn btn-primary">📁 Tạo Case</button>
+                        </form>
                     <c:if test="${ev.status eq 'OPEN'}">
-                        <form action="${pageContext.request.contextPath}/AlertController" method="post"
+                        <form action="${pageContext.request.contextPath}/MainController" method="post"
                             style="display:inline">
-                            <input type="hidden" name="action" value="AckAlert"><input type="hidden" name="eventId"
+                            <input type="hidden" name="controller" value="AlertController">
+                            <input type="hidden" name="action" value="Acknowledge"><input type="hidden" name="eventId"
                                 value="${ev.eventId}">
                             <button class="btn btn-warning">✔ Xác nhận</button>
-                        </form>
-                    </c:if>
-                    <c:if test="${ev.status ne 'RESOLVED'}">
-                        <form action="${pageContext.request.contextPath}/AlertController" method="post"
-                            style="display:inline">
-                            <input type="hidden" name="action" value="ResolveAlert"><input type="hidden" name="eventId"
-                                value="${ev.eventId}">
-                            <button class="btn btn-success">✅ Giải quyết</button>
                         </form>
                     </c:if>
                 </div>
@@ -52,7 +51,7 @@
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">Giá trị hiện tại</div>
-                            <div class="detail-value text-danger font-bold">${ev.actualValue}</div>
+                            <div class="detail-value text-danger font-bold">${ev.description}</div>
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">Ngưỡng</div>
@@ -87,7 +86,7 @@
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">Phát hiện lúc</div>
-                            <div class="detail-value">${ev.detectedAt}</div>
+                            <div class="detail-value">${ev.triggeredAt}</div>
                         </div>
                         <div class="detail-item">
                             <div class="detail-label">Xử lý lúc</div>
@@ -98,11 +97,11 @@
                 <div class="card">
                     <div class="card-header"><span class="card-title">🔗 Liên kết nhanh</span></div>
                     <div class="d-flex flex-wrap" style="gap:8px;flex-wrap:wrap;">
-                        <a href="${pageContext.request.contextPath}/CaseController?action=Create&eventId=${ev.eventId}"
-                            class="btn btn-primary">📁 Tạo Case</a>
-                        <a href="${pageContext.request.contextPath}/DrugController?action=Detail&drugId=${ev.drugId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=CaseController&action=List"
+                            class="btn btn-primary">📁 Danh sách Case</a>
+                        <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=Detail&drugId=${ev.drugId}"
                             class="btn btn-secondary">💊 Xem thuốc</a>
-                        <a href="${pageContext.request.contextPath}/InboundController?action=Create"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=InboundController&action=Create"
                             class="btn btn-secondary">📥 Tạo phiếu nhập</a>
                     </div>
                 </div>

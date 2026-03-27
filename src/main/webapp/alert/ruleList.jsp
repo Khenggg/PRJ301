@@ -6,7 +6,7 @@
         <div class="page-content">
             <div class="page-header">
                 <h2><span class="icon">⚙️</span> Quy tắc cảnh báo</h2>
-                <a href="${pageContext.request.contextPath}/AlertController?action=Create" class="btn btn-primary">➕
+                <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=Create" class="btn btn-primary">➕
                     Thêm quy tắc</a>
             </div>
             <div class="card">
@@ -54,15 +54,8 @@
                                             </td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <a href="${pageContext.request.contextPath}/AlertController?action=Update&ruleId=${r.ruleId}"
+                                                    <a href="${pageContext.request.contextPath}/MainController?controller=AlertController&action=Update&ruleId=${r.ruleId}"
                                                         class="btn btn-secondary btn-sm">✏️</a>
-                                                    <form action="${pageContext.request.contextPath}/AlertController"
-                                                        method="post" style="display:inline"
-                                                        onsubmit="return confirm('Xóa quy tắc?')">
-                                                        <input type="hidden" name="action" value="DeleteRule"><input
-                                                            type="hidden" name="ruleId" value="${r.ruleId}">
-                                                        <button class="btn btn-danger btn-sm">🗑</button>
-                                                    </form>
                                                 </div>
                                             </td>
                                         </tr>

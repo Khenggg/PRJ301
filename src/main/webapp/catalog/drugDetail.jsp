@@ -8,9 +8,9 @@
             <div class="page-header">
                 <h2><span class="icon">💊</span> ${d.drugName}</h2>
                 <div class="d-flex">
-                    <a href="${pageContext.request.contextPath}/DrugController?action=List" class="btn btn-secondary">←
+                    <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=List" class="btn btn-secondary">←
                         Danh sách</a>
-                    <a href="${pageContext.request.contextPath}/DrugController?action=Update&drugId=${d.drugId}"
+                    <a href="${pageContext.request.contextPath}/MainController?controller=DrugController&action=Update&drugId=${d.drugId}"
                         class="btn btn-primary">✏️ Sửa</a>
                 </div>
             </div>
@@ -67,13 +67,13 @@
                 <div class="card">
                     <div class="card-header"><span class="card-title">🔗 Tra cứu nhanh</span></div>
                     <div class="d-flex flex-wrap gap-8" style="gap:8px;flex-wrap:wrap;">
-                        <a href="${pageContext.request.contextPath}/BatchController?action=List"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=BatchController&action=List"
                             class="btn btn-secondary">📦 Xem lô thuốc</a>
-                        <a href="${pageContext.request.contextPath}/InventoryController?action=Search&keyword=${d.drugCode}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=InventoryController&action=Search&keyword=${d.drugCode}"
                             class="btn btn-secondary">📊 Tồn kho</a>
-                        <a href="${pageContext.request.contextPath}/LedgerController?action=Search&drugId=${d.drugId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=LedgerController&action=Search&drugId=${d.drugId}"
                             class="btn btn-secondary">📋 Sổ cái</a>
-                        <a href="${pageContext.request.contextPath}/ForecastController?action=Detail&drugId=${d.drugId}"
+                        <a href="${pageContext.request.contextPath}/MainController?controller=ForecastController&action=Detail&drugId=${d.drugId}"
                             class="btn btn-secondary">🤖 Dự báo</a>
                     </div>
                 </div>

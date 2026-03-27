@@ -15,7 +15,7 @@ import java.util.Map;
  * Controller báo cáo thống kê tổng hợp.
  * Tất cả báo cáo đều được phục vụ bởi ReportDAO với các query SQL chuyên biệt.
  */
-@WebServlet(name = "ReportController", urlPatterns = { "/ReportController", "/controller/ReportController" })
+@WebServlet(name = "ReportController", urlPatterns = { "/controller/ReportController" })
 public class ReportController extends HttpServlet {
 
     private final ReportDAO reportDAO = new ReportDAO();

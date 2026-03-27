@@ -8,12 +8,14 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
  * Controller quản lý người dùng (CRUD)
  */
-@WebServlet(name = "UserController", urlPatterns = { "/UserController", "/controller/UserController" })
+@WebServlet(name = "UserController", urlPatterns = { "/controller/UserController" })
 public class UserController extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAO();
@@ -65,7 +67,8 @@ public class UserController extends HttpServlet {
                     deleteUser(req, resp);
                     break;
                 default:
-                    resp.sendRedirect(req.getContextPath() + "/UserController?action=List");
+                    resp.sendRedirect(req.getContextPath()
+                            + MainController.buildRedirectUrl(Constants.CONTROLLER_USER, Constants.ACTION_LIST));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -93,8 +96,9 @@ public class UserController extends HttpServlet {
             throws Exception, IOException {
         UserDTO u = buildFromRequest(req);
         userDAO.insert(u);
-        resp.sendRedirect(req.getContextPath() + "/UserController?action=List&" + Constants.ATTR_SUCCESS
-                + "=Tạo người dùng thành công");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_USER, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=" + urlEncode("Tạo người dùng thành công")));
     }
 
     private void updateUser(HttpServletRequest req, HttpServletResponse resp)
@@ -102,16 +106,18 @@ public class UserController extends HttpServlet {
         UserDTO u = buildFromRequest(req);
         u.setUserId(Integer.parseInt(req.getParameter("userId")));
         userDAO.update(u);
-        resp.sendRedirect(req.getContextPath() + "/UserController?action=List&" + Constants.ATTR_SUCCESS
-                + "=Cập nhật thành công");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_USER, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=" + urlEncode("Cập nhật thành công")));
     }
 
     private void deleteUser(HttpServletRequest req, HttpServletResponse resp)
             throws Exception, IOException {
         int id = Integer.parseInt(req.getParameter("userId"));
         userDAO.deactivate(id);
-        resp.sendRedirect(req.getContextPath() + "/UserController?action=List&" + Constants.ATTR_SUCCESS
-                + "=Vô hiệu hóa thành công");
+        resp.sendRedirect(req.getContextPath()
+                + MainController.buildRedirectUrl(Constants.CONTROLLER_USER, Constants.ACTION_LIST,
+                        Constants.ATTR_SUCCESS + "=" + urlEncode("Vô hiệu hóa thành công")));
     }
 
     private UserDTO buildFromRequest(HttpServletRequest req) {
@@ -123,5 +129,9 @@ public class UserController extends HttpServlet {
         u.setPhone(req.getParameter("phone"));
         u.setRoleId(req.getParameter("roleId"));
         return u;
+    }
+
+    private static String urlEncode(String v) {
+        return URLEncoder.encode(v == null ? "" : v, StandardCharsets.UTF_8);
     }
 }
